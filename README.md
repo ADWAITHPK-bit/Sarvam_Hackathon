@@ -5,15 +5,15 @@
 BaatCheet helps family members stay connected across language and distance. A sender records a short voice note, reviews its translation, and shares a private voice card. The recipient can listen to both the original voice and the translated audio, then reply in their own language. The sender receives a translated reply and a Family Thread: open conversation topics with source-linked follow-up questions.
 
 **Hackathon track:** Call Family More
-**Status:** Phase 1 implemented: real Hindi provider checks passed; fluent Hindi review is pending. The sender dashboard, cards, authentication and deployment remain planned.
+**Status:** Phase 1 implemented: real Hindi provider checks and the owner’s fluent Hindi review passed. The sender dashboard, cards, authentication and deployment remain planned.
 **Repository:** [ADWAITHPK-bit/Sarvam_Hackathon](https://github.com/ADWAITHPK-bit/Sarvam_Hackathon) · No deployed app or demo video yet.
 
 ## Current build evidence
 
 - **17 local tests passed:** exact-quote grounding, unresolved dates, error redaction, real WebM/Opus, MP4/AAC and Ogg/Opus conversion, overlong/oversized uploads and corrupt input.
 - **25 real Sarvam API calls succeeded:** `saaras:v4`, `mayura:v1`, `bulbul:v4-flash` and `sarvam-105b-conversations`. This verifies four product integrations at the provider level; it does not establish language accuracy or a completed user flow.
-- **Three labelled synthetic speech samples** (English, Hindi and Hinglish) were transcribed, translated and back-translated. **Ten fixed Hindi prompt audio files** were generated and format-checked. Human listening review is pending.
-- **The live gate reported 1 passed, 1 failed:** the provider pipeline passed; the human-approval test correctly failed because no fluent-reviewer approval has been recorded. Phase 2 remains blocked.
+- **Three labelled synthetic speech samples** (English, Hindi and Hinglish) were transcribed, translated and back-translated. **Ten fixed Hindi prompt audio files** were generated and format-checked. The owner approved the current Hindi audio and translations; approval is bound to the generated artifact hashes.
+- **The live gate reported 1 passed, 1 failed:** the provider pipeline passed; the human-approval test correctly failed because no fluent-reviewer approval has been recorded. The owner subsequently approved the current artifacts; the recorded-evidence gate now passes and phase 2 is unblocked.
 
 See [actual provider evidence](docs/verification/phase1-report.json), [current verification notes](docs/verification/phase1-results.md), [Hindi prompt review](docs/verification/hindi-prompts.md) and [build/points checklist](docs/build-progress.md). All example speech is sample data; no real family recordings or API keys are committed.
 
@@ -433,8 +433,8 @@ Sarvam_Hackathon/
 │   ├── pyproject.toml
 │   ├── app/                          # Provider, audio, grounding and verification modules
 │   └── tests/                        # Unit tests and explicit live Hindi gate
-├── frontend/public/prompts/hi/        # Fixed generated Hindi audio; human review pending
-├── docs/verification/                # Actual results and pending human-review record
+├── frontend/public/prompts/hi/        # Fixed Hindi audio; current assets approved
+├── docs/verification/                # Actual results and recorded human approval
 └── .local/phase1/                     # Ignored synthetic sample audio and local review page
 ```
 

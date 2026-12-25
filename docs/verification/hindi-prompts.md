@@ -1,6 +1,6 @@
 # Fixed Hindi prompt review
 
-Status: **pending**. No fluent-speaker approval has been recorded.
+Status: **approved** by ADWAITHPK-bit (project owner), 2026-12-25T10:21:33.772011+00:00. Approval covers the exact hashes in `hindi-review.json`. A fresh generation resets approval; the source script template therefore retains its pending default.
 
 Scripts live in `backend/app/hindi_prompts.json`. Run the real Hindi preparation from `backend/`:
 

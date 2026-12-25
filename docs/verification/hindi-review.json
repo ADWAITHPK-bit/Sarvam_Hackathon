@@ -1,7 +1,7 @@
 {
-  "status": "pending",
-  "reviewer": null,
-  "reviewed_at": null,
+  "status": "approved",
+  "reviewer": "ADWAITHPK-bit (project owner)",
+  "reviewed_at": "2026-12-25T10:21:33.772011+00:00",
   "artifacts": [
     {
       "path": "config/sarvam-models.json",
@@ -68,5 +68,7 @@
       "sha256": "cb3400180d3abf3ba2f72bba159664d712a99d359b23908ebafe22bfc54854fa"
     }
   ],
-  "notes": []
+  "notes": [
+    "Reviewer offered to review Hindi and explicitly approved the current review artifacts in chat: all review good."
+  ]
 }

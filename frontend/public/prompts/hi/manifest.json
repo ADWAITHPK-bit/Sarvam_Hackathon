@@ -1,7 +1,7 @@
 {
   "version": 1,
   "language": "hi-IN",
-  "review_status": "pending",
+  "review_status": "approved",
   "prompts": [
     {
       "id": "listen",
@@ -73,5 +73,7 @@
       "duration_seconds": "6.996313",
       "sha256": "cb3400180d3abf3ba2f72bba159664d712a99d359b23908ebafe22bfc54854fa"
     }
-  ]
+  ],
+  "reviewer": "ADWAITHPK-bit (project owner)",
+  "reviewed_at": "2026-12-25T10:21:33.772011+00:00"
 }

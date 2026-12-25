@@ -17,7 +17,7 @@ One topic question asks when a scan is scheduled even though its quote already s
 
 ## Human review required
 
-The project owner offered to review Hindi. They have not approved these particular assets yet. Open `.local/phase1/review.html`, listen to every sample and prompt, and check meaning, names, numbers, negation, ambiguous dates and instruction clarity. Record corrections before approval. Do not change the pending status to approved without actual explicit reviewer sign-off.
+The project owner explicitly approved the current assets in chat on 2026-12-25T10:21:33.772011+00:00. The approval and exact artifact hashes are recorded in `hindi-review.json`. The initial live-suite failure above is retained as historical evidence; the approved recorded-evidence gate is checked separately. Open `.local/phase1/review.html`, listen to every sample and prompt, and check meaning, names, numbers, negation, ambiguous dates and instruction clarity. Record corrections before approval. Do not change the pending status to approved without actual explicit reviewer sign-off.
 
 ## Reproduce
 
@@ -29,3 +29,7 @@ From `backend/`, run:
 ```
 
 The second command makes fresh paid API calls and creates new review artifacts. It will remain nonzero while human sign-off is missing. No phases beyond phase one have been implemented; Tamil is disabled.
+
+## Current gate status
+
+Human Hindi approval is recorded. `app.verify --check-review` and the explicitly recorded-evidence test suite validate the approved run without generating new audio. Phase two is now unblocked. Additional languages remain untested and disabled.

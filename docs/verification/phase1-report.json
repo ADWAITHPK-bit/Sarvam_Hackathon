@@ -3,7 +3,7 @@
   "is_seed": true,
   "sample_label": "Sample data",
   "technical_status": "passed",
-  "gate_status": "blocked",
+  "gate_status": "passed",
   "models": {
     "status": "candidate_pending_gate",
     "speech_to_text": "saaras:v4",
@@ -530,7 +530,10 @@
     ],
     "rejected_quotes": 0
   },
-  "blockers": [
-    "Awaiting fluent Hindi human review; later build phases remain blocked."
-  ]
+  "blockers": [],
+  "human_review": {
+    "status": "approved",
+    "reviewer": "ADWAITHPK-bit (project owner)",
+    "reviewed_at": "2026-12-25T10:21:33.772011+00:00"
+  }
 }
