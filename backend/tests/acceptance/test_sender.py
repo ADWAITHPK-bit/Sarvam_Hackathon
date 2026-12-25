@@ -31,25 +31,29 @@ def services():
 @pytest.fixture(scope="module")
 def actors(services):
     actors = []
-    for _ in range(2):
-        email = f"baatcheet-sample-{uuid.uuid4()}@example.invalid"
-        response = services.auth.admin.generate_link({"type": "magiclink", "email": email})
-        public = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_PUBLISHABLE_KEY"])
-        result = public.auth.verify_otp({"token_hash": response.properties.hashed_token, "type": "magiclink"})
-        actors.append((uuid.UUID(result.user.id), {"Authorization": f"Bearer {result.session.access_token}"}))
-    yield actors
-    # Cleanup touches only the newly created synthetic accounts and their own objects.
-    for owner, _ in actors:
-        with session() as db:
-            paths = [a.path for a in db.scalars(select(Asset).where(Asset.owner_id == owner))]
-            if paths:
-                services.storage.from_("family-audio").remove(paths)
-            message_ids = list(db.scalars(select(MessageRow.id).where(MessageRow.owner_id == owner)))
-            db.execute(delete(DateRow).where(DateRow.message_id.in_(message_ids)))
-            for model in [JobRow, Asset, MessageRow, Family, Replay]:
-                db.execute(delete(model).where(model.owner_id == owner))
-            db.commit()
-        services.auth.admin.delete_user(str(owner))
+    created_owners = []
+    try:
+        for _ in range(2):
+            email = f"baatcheet-sample-{uuid.uuid4()}@example.invalid"
+            response = services.auth.admin.generate_link({"type": "magiclink", "email": email})
+            created_owners.append(uuid.UUID(response.user.id))
+            public = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_PUBLISHABLE_KEY"])
+            result = public.auth.verify_otp({"token_hash": response.properties.hashed_token, "type": "email"})
+            actors.append((uuid.UUID(result.user.id), {"Authorization": f"Bearer {result.session.access_token}"}))
+        yield actors
+    finally:
+        # Also clean up if verification fails before the fixture reaches yield.
+        for owner in created_owners:
+            with session() as db:
+                paths = [a.path for a in db.scalars(select(Asset).where(Asset.owner_id == owner))]
+                if paths:
+                    services.storage.from_("family-audio").remove(paths)
+                message_ids = list(db.scalars(select(MessageRow.id).where(MessageRow.owner_id == owner)))
+                db.execute(delete(DateRow).where(DateRow.message_id.in_(message_ids)))
+                for model in [JobRow, Asset, MessageRow, Family, Replay]:
+                    db.execute(delete(model).where(model.owner_id == owner))
+                db.commit()
+            services.auth.admin.delete_user(str(owner))
 
 
 def headers(actor):

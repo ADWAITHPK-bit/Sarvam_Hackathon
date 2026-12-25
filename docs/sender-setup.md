@@ -1,6 +1,6 @@
 # Recording and message review setup
 
-The Next.js interface and authenticated FastAPI routes are implemented. The full sender gate requires a configured Supabase project and real integration verification; a working page alone does not mean that gate has passed.
+The Next.js interface and authenticated FastAPI routes have passed real hosted Supabase/backend and browser sender acceptance tests. A new installation still needs the configuration and migrations below; email-code delivery and human usability review are separate checks.
 
 ## Supabase configuration
 
@@ -40,7 +40,7 @@ Set-Location backend
 ..\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
-The migration creates sender tables, enables row-level security and creates the private audio bucket. It must run against Supabase, whose Auth and Storage schemas already exist. Backend writes use the private database connection; every API route verifies the Supabase user and checks resource ownership.
+The migrations create sender tables, enable row-level security and create the private audio bucket. The second migration explicitly grants authenticated read access under RLS and service-role access, so setup also works when automatic Data API grants are disabled. They must run against Supabase, whose Auth and Storage schemas already exist. Backend writes use the private database connection; every API route verifies the Supabase user and checks resource ownership.
 
 In a second terminal, from `backend/`:
 
@@ -57,7 +57,7 @@ npm.cmd run dev
 
 Open `http://127.0.0.1:3000`. Sign in with your email code, add a family member, consent to processing, record a message, and choose **Translate & review**. Check all three text views. Saving either text creates a new revision and invalidates previous approval/audio. Confirm each detected date or choose **Leave undated**, acknowledge the back-translation, and generate the Hindi audio.
 
-The recorder stops just before 30 seconds to allow for encoder padding. The backend still checks actual duration and rejects overlong input; it never trims silently. Private playback is authorized through the API, not public bucket URLs. Shareable recipient cards are a later phase and are not shown as working here.
+The recorder stops just before 30 seconds to allow for encoder padding. Streaming WebM recordings may lack a duration header: the backend measures the decoded 16 kHz mono PCM WAV instead. Decoding is bounded at 31 seconds, and anything above 30 seconds is rejected; accepted recordings are complete. Private playback is authorized through the API, not public bucket URLs. Shareable recipient cards are a later phase and are not shown as working here.
 
 ## Verification
 
@@ -85,3 +85,13 @@ npm.cmd run test:e2e -- interface.spec.ts
 ```
 
 These checks cover the actual empty page, sign-in boundary, dialog behavior and mobile layout. They never inject a fake session or mock the API and do not substitute for the authenticated sender gate. The full browser sender test additionally requires the real Supabase connection; its status is recorded separately in `docs/verification/phase2-results.md`.
+
+With the API and worker running, test the full browser sender against a stable built preview (replace the URL with your running frontend):
+
+```powershell
+$env:BAATCHEET_ACCEPTANCE_ALLOW_TEST_USERS='1'
+$env:BAATCHEET_WEB_URL='http://127.0.0.1:3100'
+npm.cmd run test:e2e -- sender.spec.ts
+```
+
+This verifies a real temporary Supabase session and uses a labelled synthetic WAV as Chromium's microphone input. It does not test email delivery. Cleanup errors fail explicitly. Do not run the backend acceptance test concurrently with an external worker: that test controls its own queue processing.

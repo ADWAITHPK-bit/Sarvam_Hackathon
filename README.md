@@ -5,14 +5,14 @@
 BaatCheet helps family members stay connected across language and distance. A sender records a short voice note, reviews its translation, and shares a private voice card. The recipient can listen to both the original voice and the translated audio, then reply in their own language. The sender receives a translated reply and a Family Thread: open conversation topics with source-linked follow-up questions.
 
 **Hackathon track:** Call Family More
-**Status:** Recording/review interface and sender API implemented. Phase 1 passed; connecting hosted Supabase and running the authenticated phase-two gate are pending. Recipient cards and deployment remain planned.
+**Status:** Hindi recording/review flow verified against hosted Supabase and real Sarvam APIs. Phase 1 and the automated sender gate passed. Email-code delivery and human sender usability review remain pending; recipient cards and public deployment are later phases.
 **Repository:** [ADWAITHPK-bit/Sarvam_Hackathon](https://github.com/ADWAITHPK-bit/Sarvam_Hackathon) · No deployed app or demo video yet.
 
 ## Current build evidence
 
 The recording/review milestone now includes the responsive Next.js page, email-OTP sign-in integration, family setup, browser recording/playback, editable transcript and Hindi translation, mandatory English back-translation review, recording-time correction, explicit date decisions and approved Hindi audio generation. The FastAPI routes, PostgreSQL migration, private Storage adapter and durable processing worker are implemented.
 
-**Verification:** 31 local backend tests, TypeScript checking, the production frontend build and two real-browser interface/layout checks passed. The full authenticated sender gate is **blocked on Supabase configuration**, not marked passed. No guest account, simulated history or silent provider fallback is provided. See [sender setup](docs/sender-setup.md) and [phase-two results](docs/verification/phase2-results.md).
+**Verification:** 33 local backend tests, TypeScript checking, the production frontend build and two real-browser interface/layout checks passed. The real hosted backend acceptance test and authenticated browser sender test also passed, using explicitly synthetic audio/accounts and live provider calls. Browser verification includes editing, a fresh back-translation, explicit date decisions and approved Hindi playback. Email delivery was not tested. See [sender setup](docs/sender-setup.md) and [phase-two results](docs/verification/phase2-results.md).
 
 
 - **17 local tests passed:** exact-quote grounding, unresolved dates, error redaction, real WebM/Opus, MP4/AAC and Ogg/Opus conversion, overlong/oversized uploads and corrupt input.
@@ -115,8 +115,8 @@ The inbound sequence is **reply → transcribe → translate → suggest a quest
 | API | FastAPI, Python, httpx | Separate Render Docker web service with FFmpeg installed |
 | Worker | Python worker | Render background worker; durable PostgreSQL jobs table, row locking and expiring leases |
 | Authentication | Supabase Auth email OTP | Supabase SDK sign-in; API verifies the access token using the official SDK and checks ownership |
-| Database | Supabase PostgreSQL | SQLAlchemy and Alembic; local Supabase PostgreSQL for development, no SQLite alternative |
-| Audio storage | Supabase Storage | Private `family-audio` bucket; local Supabase Storage for development |
+| Database | Supabase PostgreSQL | SQLAlchemy and Alembic; dedicated hosted development project, no SQLite alternative |
+| Audio storage | Supabase Storage | Private `family-audio` bucket in the hosted development project |
 | AI | Sarvam SaaS APIs | Real calls; exact model IDs and voice IDs must pass phase 1 and be pinned in `config/sarvam-models.json` |
 
 Render hosts the frontend, API and worker; Supabase supplies auth, PostgreSQL and private audio storage. No alternative provider should be substituted silently. Follow the official [Supabase token verification](https://supabase.com/docs/reference/python/auth-getclaims), [private bucket](https://supabase.com/docs/guides/storage/buckets/fundamentals), [Render Docker](https://render.com/docs/docker) and [worker](https://render.com/docs/background-workers) documentation.

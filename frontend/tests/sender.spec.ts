@@ -14,6 +14,16 @@ test.use({
 
 test("real Supabase session and labelled synthetic audio: record, review, edit and approve", async ({ page, context }) => {
   test.setTimeout(240_000);
+  if (process.env.BAATCHEET_TEST_DIAGNOSTICS === "1") {
+    page.on("response", response => {
+      const url = new URL(response.url());
+      if (url.pathname.startsWith("/api/")) console.log("API", response.status(), url.pathname);
+    });
+    page.on("requestfailed", request => {
+      const url = new URL(request.url());
+      if (url.pathname.startsWith("/api/")) console.log("API request failed", url.pathname, request.failure()?.errorText);
+    });
+  }
   const url = process.env.SUPABASE_URL;
   const secret = process.env.SUPABASE_SECRET_KEY;
   const publicKey = process.env.SUPABASE_PUBLISHABLE_KEY;
@@ -25,9 +35,10 @@ test("real Supabase session and labelled synthetic audio: record, review, edit a
     const email = `baatcheet-browser-sample-${crypto.randomUUID()}@example.invalid`;
     const link = await admin.auth.admin.generateLink({ type: "magiclink", email });
     expect(link.error, "Could not create a real synthetic test account.").toBeNull();
+    owner = link.data.user?.id ?? null;
     if (!link.data.properties) throw new Error("The real sign-in link could not be generated.");
     const publicClient = createClient(url!, publicKey!, { auth: { persistSession: false } });
-    const verified = await publicClient.auth.verifyOtp({ token_hash: link.data.properties.hashed_token, type: "magiclink" });
+    const verified = await publicClient.auth.verifyOtp({ token_hash: link.data.properties.hashed_token, type: "email" });
     expect(verified.error, "Real test-session verification failed.").toBeNull();
     owner = verified.data.user!.id;
     // This is a real verified session for a synthetic test user, not a fabricated token.
@@ -53,6 +64,7 @@ test("real Supabase session and labelled synthetic audio: record, review, edit a
     await expect(page.getByLabel("WHAT YOU SAID", { exact: false })).toBeVisible({ timeout: 90_000 });
     await expect(page.getByText("BACK IN ENGLISH · AI-GENERATED")).toBeVisible();
     const approve = page.getByRole("button", { name: "Approve & create Hindi audio" });
+    await expect(approve).toBeVisible({ timeout: 90_000 });
     await expect(approve).toBeDisabled();
     await page.locator("#transcript").fill("Dadi, Ravi is not going tomorrow.");
     await expect(page.getByText(/Save your changes to get a fresh back-translation/)).toBeVisible();
@@ -74,10 +86,18 @@ test("real Supabase session and labelled synthetic audio: record, review, edit a
 });
 
 async function cleanupSyntheticUser(admin: SupabaseClient, owner: string) {
+  const errors: string[] = [];
   const assets = await admin.from("audio_assets").select("path").eq("owner_id", owner);
-  if (assets.data?.length) await admin.storage.from("family-audio").remove(assets.data.map(row => row.path));
-  for (const table of ["voice_messages", "family_members", "idempotency_records"]) {
-    await admin.from(table).delete().eq("owner_id", owner);
+  if (assets.error) errors.push("Could not list synthetic audio assets.");
+  if (assets.data?.length) {
+    const removed = await admin.storage.from("family-audio").remove(assets.data.map(row => row.path));
+    if (removed.error) errors.push("Could not remove synthetic audio objects.");
   }
-  await admin.auth.admin.deleteUser(owner);
+  for (const table of ["voice_messages", "family_members", "idempotency_records"]) {
+    const removed = await admin.from(table).delete().eq("owner_id", owner);
+    if (removed.error) errors.push(`Could not remove synthetic rows from ${table}.`);
+  }
+  const removed = await admin.auth.admin.deleteUser(owner);
+  if (removed.error) errors.push("Could not remove synthetic auth user.");
+  expect(errors, "Synthetic test cleanup must succeed.").toEqual([]);
 }

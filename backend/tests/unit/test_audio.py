@@ -56,3 +56,19 @@ def test_corrupt_audio_is_rejected(tmp_path):
     source.write_bytes(b"not audio")
     with pytest.raises(AudioError, match="INVALID_AUDIO"):
         probe(source)
+
+
+@pytest.mark.parametrize("duration", [1, 32])
+def test_streaming_webm_without_duration_header(tmp_path, duration):
+    source = tmp_path / "stream.webm"
+    run_audio([binary("ffmpeg"), "-nostdin", "-v", "error", "-f", "lavfi", "-i",
+               "anullsrc=r=48000:cl=stereo", "-t", str(duration), "-c:a", "libopus",
+               "-live", "1", str(source)])
+    assert probe(source, require_duration=False)["duration"] is None
+    destination = tmp_path / "out.wav"
+    if duration > 30:
+        with pytest.raises(AudioError, match="AUDIO_TOO_LONG"):
+            normalize(source, destination)
+        assert not destination.exists()
+    else:
+        assert 0 < normalize(source, destination)["duration"] < 2

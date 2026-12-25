@@ -46,7 +46,7 @@ def run_audio(args: list[str]) -> str:
     return completed.stdout.decode("utf-8")
 
 
-def probe(path: Path) -> dict:
+def probe(path: Path, *, require_duration: bool = True) -> dict:
     result = json.loads(run_audio([
         binary("ffprobe"), "-v", "error", "-show_streams", "-show_format",
         "-of", "json", str(path.resolve()),
@@ -57,10 +57,12 @@ def probe(path: Path) -> dict:
     try:
         duration = float(result["format"]["duration"])
     except (KeyError, ValueError, TypeError):
-        raise AudioError("INVALID_AUDIO") from None
-    if not math.isfinite(duration) or not 0 < duration <= 30:
+        if require_duration:
+            raise AudioError("INVALID_AUDIO") from None
+        duration = None
+    if duration is not None and (not math.isfinite(duration) or not 0 < duration <= 30):
         raise AudioError("AUDIO_TOO_LONG" if duration > 30 else "INVALID_AUDIO")
-    return {"format": result["format"]["format_name"], "duration": duration, **audio[0]}
+    return {**audio[0], "format": result["format"]["format_name"], "duration": duration}
 
 
 def normalize(source: Path, destination: Path, *, allow_provider_wav: bool = False) -> dict:
@@ -71,7 +73,9 @@ def normalize(source: Path, destination: Path, *, allow_provider_wav: bool = Fal
         raise AudioError("UPLOAD_TOO_LARGE")
     if source.resolve() == destination.resolve():
         raise AudioError("INVALID_AUDIO")
-    info = probe(source)
+    # MediaRecorder's streaming WebM often has no duration header. Validate its
+    # decoded PCM duration instead of rejecting an otherwise valid recording.
+    info = probe(source, require_duration=False)
     formats = set(info["format"].split(","))
     codec = info.get("codec_name")
     accepted = (
@@ -87,8 +91,10 @@ def normalize(source: Path, destination: Path, *, allow_provider_wav: bool = Fal
         output = Path(temp) / "normalized.wav"
         run_audio([
             binary("ffmpeg"), "-nostdin", "-v", "error", "-i", str(source.resolve()),
-            "-vn", "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", str(output),
+            "-vn", "-t", "31", "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", str(output),
         ])
+        # Bound decoding work at 31 seconds; anything above 30 is rejected.
+        # Only complete recordings below the limit are copied to destination.
         normalized = probe(output)
         if (normalized["codec_name"], normalized["sample_rate"], normalized["channels"]) != (
             "pcm_s16le", "16000", 1,

@@ -229,7 +229,7 @@ async def upload_message(request: Request, owner=Depends(authenticated), db=Depe
         path.write_bytes(data)
         try:
             normalize(path, Path(temp) / "validated.wav")
-            info = probe(path)
+            info = probe(path, require_duration=False)
         except AudioError as error:
             raise AppError(error.code, "Use a supported recording of at most 30 seconds.",
                            413 if error.code in ["AUDIO_TOO_LONG", "UPLOAD_TOO_LARGE"] else 415) from None
