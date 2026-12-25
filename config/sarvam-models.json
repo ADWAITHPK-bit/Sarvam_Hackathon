@@ -1,0 +1,16 @@
+{
+  "status": "candidate_pending_gate",
+  "speech_to_text": "saaras:v4",
+  "translation": "mayura:v1",
+  "text_to_speech": "bulbul:v4-flash",
+  "chat": "sarvam-105b-conversations",
+  "voices": {
+    "hi-IN": "simran_hi_conversation",
+    "en-IN": "simran_en_customer",
+    "hinglish": "shubh_enhi_companion"
+  },
+  "required_languages": ["hi-IN", "en-IN"],
+  "optional_languages_enabled": [],
+  "tts_sample_rate": 16000,
+  "tts_codec": "wav"
+}

@@ -1,0 +1,72 @@
+{
+  "status": "pending",
+  "reviewer": null,
+  "reviewed_at": null,
+  "artifacts": [
+    {
+      "path": "config/sarvam-models.json",
+      "sha256": "d12af75ed4ffbcada153a3670f32cb84034c1c948f1372d2cea2c2ad6dce766f"
+    },
+    {
+      "path": "backend/app/hindi_prompts.json",
+      "sha256": "9beebd23dd4bda889170d17b0b39457f428cffd37f2be31f89db262c63dd1a66"
+    },
+    {
+      "path": ".local/phase1/sample-results.json",
+      "sha256": "64831cbe04ae5e20dcd45dd2d34afb3f92a5cdb6de4776eb6427a993ab92af0d"
+    },
+    {
+      "path": ".local/phase1/english.wav",
+      "sha256": "91d6454498ea2a21d030c2d32f415a4633db26134a46a7c7cefa3051b6de08ce"
+    },
+    {
+      "path": ".local/phase1/hindi.wav",
+      "sha256": "84201ca1bbf387c1824aca99f0f071eab24224829a4157d71278db2754a886f9"
+    },
+    {
+      "path": ".local/phase1/hinglish.wav",
+      "sha256": "c697a1dd72f02792ca92bffdf72fb6041b448ea6795da41d85abaa1054cd326f"
+    },
+    {
+      "path": "frontend/public/prompts/hi/listen.wav",
+      "sha256": "12dabe6e2551dd3257a4dbe4f502348a1b726205fbe3b8006a19c28df15ac2d7"
+    },
+    {
+      "path": "frontend/public/prompts/hi/ai_translation.wav",
+      "sha256": "2470d4101c2aa5017fe8c69cf94dac463bc27875fe51cd5751a249724c04e6e9"
+    },
+    {
+      "path": "frontend/public/prompts/hi/reply.wav",
+      "sha256": "a371d922e46683b4440158d98a215c41897955bfe4586c5087f036c990d02333"
+    },
+    {
+      "path": "frontend/public/prompts/hi/recording_start.wav",
+      "sha256": "cca088d74767b9412d0154120ac30ea3146cf52279880f0e577ea7f5cadc9716"
+    },
+    {
+      "path": "frontend/public/prompts/hi/recording_stop.wav",
+      "sha256": "cb904746e1123e48d54b21665cf584eae4a25b564968378a88371fcfe612ff02"
+    },
+    {
+      "path": "frontend/public/prompts/hi/review.wav",
+      "sha256": "7e0d7d00d417aac312bd7686df2dd036e131ab147e2afd0752934d582e564a21"
+    },
+    {
+      "path": "frontend/public/prompts/hi/send.wav",
+      "sha256": "0e231e1b8af68f5248f7099eb243f13aa9dcee58b558517402184c2bd9400407"
+    },
+    {
+      "path": "frontend/public/prompts/hi/retry.wav",
+      "sha256": "1e9332e9fe1ca7437c1b7e1191757d3ee3d558f8df35726dd2ef2919d57c0575"
+    },
+    {
+      "path": "frontend/public/prompts/hi/permission.wav",
+      "sha256": "e3c55d02ec922f1e9d1bbb1db9f9bc2a30b4b72df88443da07987e88c1454a16"
+    },
+    {
+      "path": "frontend/public/prompts/hi/recoverable_error.wav",
+      "sha256": "cb3400180d3abf3ba2f72bba159664d712a99d359b23908ebafe22bfc54854fa"
+    }
+  ],
+  "notes": []
+}

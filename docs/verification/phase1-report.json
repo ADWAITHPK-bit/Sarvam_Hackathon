@@ -1,0 +1,536 @@
+{
+  "recorded_at": "2026-12-25T10:04:42.727631+00:00",
+  "is_seed": true,
+  "sample_label": "Sample data",
+  "technical_status": "passed",
+  "gate_status": "blocked",
+  "models": {
+    "status": "candidate_pending_gate",
+    "speech_to_text": "saaras:v4",
+    "translation": "mayura:v1",
+    "text_to_speech": "bulbul:v4-flash",
+    "chat": "sarvam-105b-conversations",
+    "voices": {
+      "hi-IN": "simran_hi_conversation",
+      "en-IN": "simran_en_customer",
+      "hinglish": "shubh_enhi_companion"
+    },
+    "required_languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "optional_languages_enabled": [],
+    "tts_sample_rate": 16000,
+    "tts_codec": "wav"
+  },
+  "samples": [
+    {
+      "id": "english",
+      "is_seed": true,
+      "script": "Dadi, Ravi's exam is on 15 March. He is not going tomorrow.",
+      "audio": ".local/phase1/english.wav",
+      "transcript": "Dadi, Ravi's exam is on 15th March. He is not going tomorrow.",
+      "translation": "दादी, रवि की परीक्षा 15 मार्च को है। वह कल नहीं जा रहा है।",
+      "back_translation": "Grandma, Ravi's exam is on the 15th of March. He is not leaving tomorrow.",
+      "audio_probe": {
+        "format": "wav",
+        "duration": "5.022500",
+        "index": 0,
+        "codec_name": "pcm_s16le",
+        "codec_long_name": "PCM signed 16-bit little-endian",
+        "codec_type": "audio",
+        "codec_tag_string": "[1][0][0][0]",
+        "codec_tag": "0x0001",
+        "sample_fmt": "s16",
+        "sample_rate": "16000",
+        "channels": 1,
+        "bits_per_sample": 16,
+        "initial_padding": 0,
+        "seek_preroll": 0,
+        "r_frame_rate": "0/0",
+        "avg_frame_rate": "0/0",
+        "time_base": "1/16000",
+        "duration_ts": 80360,
+        "bit_rate": "256000",
+        "disposition": {
+          "default": 0,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0,
+          "non_diegetic": 0,
+          "captions": 0,
+          "descriptions": 0,
+          "metadata": 0,
+          "dependent": 0,
+          "still_image": 0,
+          "multilayer": 0
+        }
+      }
+    },
+    {
+      "id": "hindi",
+      "is_seed": true,
+      "script": "मेरा स्कैन शुक्रवार को है। रवि की परीक्षा 15 मार्च को है। वह कल नहीं जा रहा है।",
+      "audio": ".local/phase1/hindi.wav",
+      "transcript": "मेरा स्कैन शुक्रवार को है। रवि की परीक्षा 15 मार्च को है। वह कल नहीं जा रहा है।",
+      "translation": "My scan is on Friday. Ravi's exam is on March 15th. He is not leaving tomorrow.",
+      "back_translation": "मेरी स्कैनिंग शुक्रवार को है। रवि की परीक्षा 15 मार्च को है। वह कल नहीं जा रहा है।",
+      "audio_probe": {
+        "format": "wav",
+        "duration": "6.732813",
+        "index": 0,
+        "codec_name": "pcm_s16le",
+        "codec_long_name": "PCM signed 16-bit little-endian",
+        "codec_type": "audio",
+        "codec_tag_string": "[1][0][0][0]",
+        "codec_tag": "0x0001",
+        "sample_fmt": "s16",
+        "sample_rate": "16000",
+        "channels": 1,
+        "bits_per_sample": 16,
+        "initial_padding": 0,
+        "seek_preroll": 0,
+        "r_frame_rate": "0/0",
+        "avg_frame_rate": "0/0",
+        "time_base": "1/16000",
+        "duration_ts": 107725,
+        "bit_rate": "256000",
+        "disposition": {
+          "default": 0,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0,
+          "non_diegetic": 0,
+          "captions": 0,
+          "descriptions": 0,
+          "metadata": 0,
+          "dependent": 0,
+          "still_image": 0,
+          "multilayer": 0
+        }
+      }
+    },
+    {
+      "id": "hinglish",
+      "is_seed": true,
+      "script": "दादी, Ravi का exam 15 March को है। वह कल नहीं जा रहा है।",
+      "audio": ".local/phase1/hinglish.wav",
+      "transcript": "दादी, Ravi का exam 15 March को है। वह कल नहीं जा रहा है।",
+      "translation": "Grandma, Ravi has an exam on March 15th. He is not leaving tomorrow.",
+      "back_translation": "दादी जी, रवि की 15 मार्च को एक परीक्षा है। वह कल नहीं जा रहा है।",
+      "audio_probe": {
+        "format": "wav",
+        "duration": "4.430375",
+        "index": 0,
+        "codec_name": "pcm_s16le",
+        "codec_long_name": "PCM signed 16-bit little-endian",
+        "codec_type": "audio",
+        "codec_tag_string": "[1][0][0][0]",
+        "codec_tag": "0x0001",
+        "sample_fmt": "s16",
+        "sample_rate": "16000",
+        "channels": 1,
+        "bits_per_sample": 16,
+        "initial_padding": 0,
+        "seek_preroll": 0,
+        "r_frame_rate": "0/0",
+        "avg_frame_rate": "0/0",
+        "time_base": "1/16000",
+        "duration_ts": 70886,
+        "bit_rate": "256000",
+        "disposition": {
+          "default": 0,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0,
+          "non_diegetic": 0,
+          "captions": 0,
+          "descriptions": 0,
+          "metadata": 0,
+          "dependent": 0,
+          "still_image": 0,
+          "multilayer": 0
+        }
+      }
+    }
+  ],
+  "prompts": [
+    {
+      "id": "listen",
+      "script": "नमस्ते। अपने परिवार का संदेश सुनने के लिए बड़ा बटन दबाइए।",
+      "path": "frontend/public/prompts/hi/listen.wav",
+      "duration_seconds": "5.130688",
+      "sha256": "12dabe6e2551dd3257a4dbe4f502348a1b726205fbe3b8006a19c28df15ac2d7"
+    },
+    {
+      "id": "ai_translation",
+      "script": "अब आप एआई की मदद से हिंदी में बनाया गया अनुवाद सुनेंगे। यह आपके परिवार के सदस्य की असली आवाज़ नहीं है।",
+      "path": "frontend/public/prompts/hi/ai_translation.wav",
+      "duration_seconds": "8.694062",
+      "sha256": "2470d4101c2aa5017fe8c69cf94dac463bc27875fe51cd5751a249724c04e6e9"
+    },
+    {
+      "id": "reply",
+      "script": "जवाब देने के लिए माइक्रोफ़ोन वाला बड़ा बटन दबाइए।",
+      "path": "frontend/public/prompts/hi/reply.wav",
+      "duration_seconds": "3.602688",
+      "sha256": "a371d922e46683b4440158d98a215c41897955bfe4586c5087f036c990d02333"
+    },
+    {
+      "id": "recording_start",
+      "script": "अब अपना संदेश बोलिए। संदेश पूरा होने पर रुकने वाला बटन दबाइए।",
+      "path": "frontend/public/prompts/hi/recording_start.wav",
+      "duration_seconds": "6.108812",
+      "sha256": "cca088d74767b9412d0154120ac30ea3146cf52279880f0e577ea7f5cadc9716"
+    },
+    {
+      "id": "recording_stop",
+      "script": "रिकॉर्डिंग रुक गई है। अब अपना संदेश सुन लीजिए।",
+      "path": "frontend/public/prompts/hi/recording_stop.wav",
+      "duration_seconds": "3.709875",
+      "sha256": "cb904746e1123e48d54b21665cf584eae4a25b564968378a88371fcfe612ff02"
+    },
+    {
+      "id": "review",
+      "script": "संदेश ठीक है तो भेजने वाला बटन दबाइए।",
+      "path": "frontend/public/prompts/hi/review.wav",
+      "duration_seconds": "4.785438",
+      "sha256": "7e0d7d00d417aac312bd7686df2dd036e131ab147e2afd0752934d582e564a21"
+    },
+    {
+      "id": "send",
+      "script": "आपका संदेश भेज दिया गया है।",
+      "path": "frontend/public/prompts/hi/send.wav",
+      "duration_seconds": "2.375500",
+      "sha256": "0e231e1b8af68f5248f7099eb243f13aa9dcee58b558517402184c2bd9400407"
+    },
+    {
+      "id": "retry",
+      "script": "फिर से रिकॉर्ड करने के लिए दोबारा रिकॉर्ड करने वाला बटन दबाइए।",
+      "path": "frontend/public/prompts/hi/retry.wav",
+      "duration_seconds": "4.437312",
+      "sha256": "1e9332e9fe1ca7437c1b7e1191757d3ee3d558f8df35726dd2ef2919d57c0575"
+    },
+    {
+      "id": "permission",
+      "script": "संदेश रिकॉर्ड करने के लिए ब्राउज़र में माइक्रोफ़ोन की अनुमति दीजिए।",
+      "path": "frontend/public/prompts/hi/permission.wav",
+      "duration_seconds": "4.953625",
+      "sha256": "e3c55d02ec922f1e9d1bbb1db9f9bc2a30b4b72df88443da07987e88c1454a16"
+    },
+    {
+      "id": "recoverable_error",
+      "script": "अभी संदेश नहीं भेजा जा सका। आपका संदेश सुरक्षित है। दोबारा भेजने वाला बटन दबाइए।",
+      "path": "frontend/public/prompts/hi/recoverable_error.wav",
+      "duration_seconds": "6.996313",
+      "sha256": "cb3400180d3abf3ba2f72bba159664d712a99d359b23908ebafe22bfc54854fa"
+    }
+  ],
+  "events": [
+    {
+      "stage": "synthesize",
+      "model": "bulbul:v4-flash",
+      "status": "passed",
+      "elapsed_ms": 2406,
+      "request_id": "20261225_a2601343-0bdc-47ad-8eb9-147d48cadb2e"
+    },
+    {
+      "stage": "transcribe",
+      "model": "saaras:v4",
+      "status": "passed",
+      "elapsed_ms": 1141,
+      "request_id": "20261225_5b5be012-dde8-460c-b105-9ff088d68650"
+    },
+    {
+      "stage": "translate",
+      "model": "mayura:v1",
+      "status": "passed",
+      "elapsed_ms": 750,
+      "request_id": "20261225_d47732b9-5057-44bb-b178-3e64e71dad14"
+    },
+    {
+      "stage": "back_translate",
+      "model": "mayura:v1",
+      "status": "passed",
+      "elapsed_ms": 844,
+      "request_id": "20261225_c904a8a2-7027-466f-abb3-9efb8bd63c27"
+    },
+    {
+      "stage": "synthesize",
+      "model": "bulbul:v4-flash",
+      "status": "passed",
+      "elapsed_ms": 797,
+      "request_id": "20261225_96252977-31ec-40c8-b021-a7cdcf00504e"
+    },
+    {
+      "stage": "transcribe",
+      "model": "saaras:v4",
+      "status": "passed",
+      "elapsed_ms": 1422,
+      "request_id": "20261225_d1d4d124-e3e2-436f-87d0-05aa13056859"
+    },
+    {
+      "stage": "translate",
+      "model": "mayura:v1",
+      "status": "passed",
+      "elapsed_ms": 812,
+      "request_id": "20261225_324a1ddb-702d-4269-91a4-eb4dcf993ae5"
+    },
+    {
+      "stage": "back_translate",
+      "model": "mayura:v1",
+      "status": "passed",
+      "elapsed_ms": 766,
+      "request_id": "20261225_134209c7-8d56-4962-a7c0-922f3acc2e4a"
+    },
+    {
+      "stage": "synthesize",
+      "model": "bulbul:v4-flash",
+      "status": "passed",
+      "elapsed_ms": 593,
+      "request_id": "20261225_859cc75e-e296-4fbd-98fc-c986c1e02959"
+    },
+    {
+      "stage": "transcribe",
+      "model": "saaras:v4",
+      "status": "passed",
+      "elapsed_ms": 407,
+      "request_id": "20261225_e76189d9-1aad-4df4-bfed-0a33be499a19"
+    },
+    {
+      "stage": "translate",
+      "model": "mayura:v1",
+      "status": "passed",
+      "elapsed_ms": 1218,
+      "request_id": "20261225_a17950c5-7540-4759-a376-a5c28fcfe281"
+    },
+    {
+      "stage": "back_translate",
+      "model": "mayura:v1",
+      "status": "passed",
+      "elapsed_ms": 766,
+      "request_id": "20261225_74947b3b-b30a-4f1d-9da3-27f41623e6b6"
+    },
+    {
+      "stage": "extract_topics",
+      "model": "sarvam-105b-conversations",
+      "status": "passed",
+      "elapsed_ms": 469,
+      "request_id": null
+    },
+    {
+      "stage": "quote_translation",
+      "model": "mayura:v1",
+      "status": "passed",
+      "elapsed_ms": 609,
+      "request_id": "20261225_caf29645-1aed-4e8b-9436-cc430d4bbfac"
+    },
+    {
+      "stage": "quote_translation",
+      "model": "mayura:v1",
+      "status": "passed",
+      "elapsed_ms": 656,
+      "request_id": "20261225_0a395f2c-b927-4157-80b2-029272de55b2"
+    },
+    {
+      "stage": "synthesize",
+      "model": "bulbul:v4-flash",
+      "status": "passed",
+      "elapsed_ms": 687,
+      "request_id": "20261225_caed3c88-9ff8-42fa-b4df-13ede8d6d2f2"
+    },
+    {
+      "stage": "synthesize",
+      "model": "bulbul:v4-flash",
+      "status": "passed",
+      "elapsed_ms": 1047,
+      "request_id": "20261225_435121fc-0ab8-4e1f-8b75-68c5178f576c"
+    },
+    {
+      "stage": "synthesize",
+      "model": "bulbul:v4-flash",
+      "status": "passed",
+      "elapsed_ms": 546,
+      "request_id": "20261225_f46c1d67-8128-4e44-ae3d-0caef46267a3"
+    },
+    {
+      "stage": "synthesize",
+      "model": "bulbul:v4-flash",
+      "status": "passed",
+      "elapsed_ms": 781,
+      "request_id": "20261225_0a7c5295-d091-4ce8-a940-c0b0775cee4a"
+    },
+    {
+      "stage": "synthesize",
+      "model": "bulbul:v4-flash",
+      "status": "passed",
+      "elapsed_ms": 469,
+      "request_id": "20261225_74681788-b368-4677-83ad-afc35b26eae3"
+    },
+    {
+      "stage": "synthesize",
+      "model": "bulbul:v4-flash",
+      "status": "passed",
+      "elapsed_ms": 609,
+      "request_id": "20261225_642c3843-98db-4631-b925-402d6c9c3153"
+    },
+    {
+      "stage": "synthesize",
+      "model": "bulbul:v4-flash",
+      "status": "passed",
+      "elapsed_ms": 391,
+      "request_id": "20261225_7a7b2d9a-5dd8-4927-91b8-e57fb14f3a57"
+    },
+    {
+      "stage": "synthesize",
+      "model": "bulbul:v4-flash",
+      "status": "passed",
+      "elapsed_ms": 563,
+      "request_id": "20261225_f1f1328a-aec3-456c-bcc8-4961445e067e"
+    },
+    {
+      "stage": "synthesize",
+      "model": "bulbul:v4-flash",
+      "status": "passed",
+      "elapsed_ms": 656,
+      "request_id": "20261225_354cb7c0-53f6-4205-8ed4-75ca77533fb5"
+    },
+    {
+      "stage": "synthesize",
+      "model": "bulbul:v4-flash",
+      "status": "passed",
+      "elapsed_ms": 859,
+      "request_id": "20261225_8ea45197-7994-4b71-ad17-a6e875fa5b6f"
+    }
+  ],
+  "review_artifacts": [
+    {
+      "path": "config/sarvam-models.json",
+      "sha256": "d12af75ed4ffbcada153a3670f32cb84034c1c948f1372d2cea2c2ad6dce766f"
+    },
+    {
+      "path": "backend/app/hindi_prompts.json",
+      "sha256": "9beebd23dd4bda889170d17b0b39457f428cffd37f2be31f89db262c63dd1a66"
+    },
+    {
+      "path": ".local/phase1/sample-results.json",
+      "sha256": "64831cbe04ae5e20dcd45dd2d34afb3f92a5cdb6de4776eb6427a993ab92af0d"
+    },
+    {
+      "path": ".local/phase1/english.wav",
+      "sha256": "91d6454498ea2a21d030c2d32f415a4633db26134a46a7c7cefa3051b6de08ce"
+    },
+    {
+      "path": ".local/phase1/hindi.wav",
+      "sha256": "84201ca1bbf387c1824aca99f0f071eab24224829a4157d71278db2754a886f9"
+    },
+    {
+      "path": ".local/phase1/hinglish.wav",
+      "sha256": "c697a1dd72f02792ca92bffdf72fb6041b448ea6795da41d85abaa1054cd326f"
+    },
+    {
+      "path": "frontend/public/prompts/hi/listen.wav",
+      "sha256": "12dabe6e2551dd3257a4dbe4f502348a1b726205fbe3b8006a19c28df15ac2d7"
+    },
+    {
+      "path": "frontend/public/prompts/hi/ai_translation.wav",
+      "sha256": "2470d4101c2aa5017fe8c69cf94dac463bc27875fe51cd5751a249724c04e6e9"
+    },
+    {
+      "path": "frontend/public/prompts/hi/reply.wav",
+      "sha256": "a371d922e46683b4440158d98a215c41897955bfe4586c5087f036c990d02333"
+    },
+    {
+      "path": "frontend/public/prompts/hi/recording_start.wav",
+      "sha256": "cca088d74767b9412d0154120ac30ea3146cf52279880f0e577ea7f5cadc9716"
+    },
+    {
+      "path": "frontend/public/prompts/hi/recording_stop.wav",
+      "sha256": "cb904746e1123e48d54b21665cf584eae4a25b564968378a88371fcfe612ff02"
+    },
+    {
+      "path": "frontend/public/prompts/hi/review.wav",
+      "sha256": "7e0d7d00d417aac312bd7686df2dd036e131ab147e2afd0752934d582e564a21"
+    },
+    {
+      "path": "frontend/public/prompts/hi/send.wav",
+      "sha256": "0e231e1b8af68f5248f7099eb243f13aa9dcee58b558517402184c2bd9400407"
+    },
+    {
+      "path": "frontend/public/prompts/hi/retry.wav",
+      "sha256": "1e9332e9fe1ca7437c1b7e1191757d3ee3d558f8df35726dd2ef2919d57c0575"
+    },
+    {
+      "path": "frontend/public/prompts/hi/permission.wav",
+      "sha256": "e3c55d02ec922f1e9d1bbb1db9f9bc2a30b4b72df88443da07987e88c1454a16"
+    },
+    {
+      "path": "frontend/public/prompts/hi/recoverable_error.wav",
+      "sha256": "cb3400180d3abf3ba2f72bba159664d712a99d359b23908ebafe22bfc54854fa"
+    }
+  ],
+  "topics": {
+    "topics": [
+      {
+        "source_quote": "मेरा स्कैन शुक्रवार को है।",
+        "title": "Upcoming medical scan",
+        "question": "When is the medical scan scheduled?",
+        "status": "open",
+        "dates": [
+          {
+            "source_quote": "शुक्रवार",
+            "resolved_date": null,
+            "status": "pending"
+          }
+        ],
+        "quote_translation": "My scan is on Friday.",
+        "quote_translation_language": "en-IN",
+        "quote_translation_label": "AI-generated translation"
+      },
+      {
+        "source_quote": "वह कल नहीं जा रहा है।",
+        "title": "Absence from an event",
+        "question": "Why is he not going tomorrow?",
+        "status": "open",
+        "dates": [
+          {
+            "source_quote": "कल",
+            "resolved_date": null,
+            "status": "pending"
+          }
+        ],
+        "quote_translation": "He is not leaving tomorrow.",
+        "quote_translation_language": "en-IN",
+        "quote_translation_label": "AI-generated translation"
+      }
+    ],
+    "rejected_quotes": 0
+  },
+  "blockers": [
+    "Awaiting fluent Hindi human review; later build phases remain blocked."
+  ]
+}

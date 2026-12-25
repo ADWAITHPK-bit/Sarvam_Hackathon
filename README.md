@@ -4,9 +4,18 @@
 
 BaatCheet helps family members stay connected across language and distance. A sender records a short voice note, reviews its translation, and shares a private voice card. The recipient can listen to both the original voice and the translated audio, then reply in their own language. The sender receives a translated reply and a Family Thread: open conversation topics with source-linked follow-up questions.
 
-**Hackathon track:** Call Family More  
-**Status:** Proposed MVP — the features below are the build plan, not a claim that they are implemented.  
-**Demo:** _Add deployed URL_ · **Video:** _Add demo URL_
+**Hackathon track:** Call Family More
+**Status:** Phase 1 implemented: real Hindi provider checks passed; fluent Hindi review is pending. The sender dashboard, cards, authentication and deployment remain planned.
+**Repository:** [ADWAITHPK-bit/Sarvam_Hackathon](https://github.com/ADWAITHPK-bit/Sarvam_Hackathon) · No deployed app or demo video yet.
+
+## Current build evidence
+
+- **17 local tests passed:** exact-quote grounding, unresolved dates, error redaction, real WebM/Opus, MP4/AAC and Ogg/Opus conversion, overlong/oversized uploads and corrupt input.
+- **25 real Sarvam API calls succeeded:** `saaras:v4`, `mayura:v1`, `bulbul:v4-flash` and `sarvam-105b-conversations`. This verifies four product integrations at the provider level; it does not establish language accuracy or a completed user flow.
+- **Three labelled synthetic speech samples** (English, Hindi and Hinglish) were transcribed, translated and back-translated. **Ten fixed Hindi prompt audio files** were generated and format-checked. Human listening review is pending.
+- **The live gate reported 1 passed, 1 failed:** the provider pipeline passed; the human-approval test correctly failed because no fluent-reviewer approval has been recorded. Phase 2 remains blocked.
+
+See [actual provider evidence](docs/verification/phase1-report.json), [current verification notes](docs/verification/phase1-results.md), [Hindi prompt review](docs/verification/hindi-prompts.md) and [build/points checklist](docs/build-progress.md). All example speech is sample data; no real family recordings or API keys are committed.
 
 ## The problem
 
@@ -323,7 +332,7 @@ Tamil is optional and starts only after the complete Hindi flow passes phases 1�
 
 Never use silent mocks, invented evaluation outcomes or fake live demo data. Unit tests may use explicitly named fixtures/test doubles to exercise errors and access rules, but they do not satisfy real integration gates. Any seeded data must have `is_seed:true` in its fixture metadata and a visible **Sample data** label in the UI and video. Required Hindi integration tests fail rather than skip when credentials or required fixtures are missing. Optional Tamil tests run as a separate explicitly requested suite; missing Tamil prerequisites fail that suite and block Tamil alone. Never print secrets in reports.
 
-These commands are acceptance interfaces that must be implemented in their respective phases; they are not available yet. `pytest` runs from `backend/`; `npm` commands run from `frontend/`. Tests must exit nonzero on failure and save actual evidence in `docs/verification/`. Human checks are additional gates, never replaced by invented assertions.
+The phase-one test command is implemented. Phase-two through phase-five commands below are acceptance interfaces to implement in their respective phases; those later tests are not available yet. `pytest` runs from `backend/`; `npm` commands run from `frontend/`. Tests must exit nonzero on failure and save actual evidence in `docs/verification/`. Human checks are additional gates, never replaced by invented assertions.
 
 | Phase | Deliverable | Required runnable acceptance checks |
 | --- | --- | --- |
@@ -379,17 +388,54 @@ Planned integrations: **Saaras** for speech-to-text, **Sarvam Translate / Mayura
 
 ## Local development
 
-The application has not yet been implemented, so setup commands, environment variables and deployment instructions will be added as the repository is built and verified. Expected prerequisites are Node.js, Python, FFmpeg/FFprobe, Docker with the Supabase CLI for local services, and a Sarvam API key kept server-side. Never commit keys or real family recordings.
+Implemented now: a Python provider adapter, audio normalizer, topic grounding, fixed Hindi prompts, verification CLI and tests. The Next.js application and FastAPI HTTP routes have not been built yet.
 
-## Project structure (planned)
+Prerequisites: Python 3.11+, FFmpeg and FFprobe on PATH, and a Sarvam API key. On Windows the CLI also discovers the ignored `.tools/ffmpeg/*/bin/` build used locally; otherwise set `FFMPEG_PATH` and `FFPROBE_PATH` in `.env`. Install the tools from the [FFmpeg download page](https://ffmpeg.org/download.html). Node.js and Docker/local Supabase are needed for later phases.
+
+Run from the repository root in PowerShell:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e './backend[test]'
+# Only if .env does not exist yet; preserve any existing key.
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+# Add SARVAM_API_KEY to .env locally. Never commit it.
+Set-Location backend
+..\.venv\Scripts\python.exe -X utf8 -m pytest tests/unit -q
+```
+
+Fresh real provider verification spends Sarvam credits and generates new samples, invalidating earlier human review:
+
+```powershell
+..\.venv\Scripts\python.exe -X utf8 -m pytest tests/integration/test_sarvam_gate.py -m live --strict-markers -q
+```
+
+Until human approval is recorded, this command intentionally exits nonzero on the human-review gate. Open `.local/phase1/review.html` from the repository root to listen to the generated assets and compare source, transcript, translation and back-translation. The files are local sample data, not a deployed demo.
+
+After a fluent reviewer explicitly approves the exact generated artifacts, record their real details in `docs/verification/hindi-review.json` without modifying the artifact hashes. Validate without spending credits:
+
+```powershell
+..\.venv\Scripts\python.exe -X utf8 -m app.verify --check-review
+..\.venv\Scripts\python.exe -X utf8 -m pytest tests/integration/test_sarvam_gate.py -m live --strict-markers --use-recorded-evidence -s
+```
+
+The latter explicitly checks recorded real-run evidence and human approval; it does not make fresh API calls. To rerun the providers, omit `--use-recorded-evidence` and review the newly generated output again. No reviewer approval is inferred from a technical test result.
+
+## Project structure
 
 ```text
-baatcheet/
+Sarvam_Hackathon/
 ├── README.md
-├── frontend/                 # Sender dashboard and recipient voice card
-├── backend/                  # FastAPI, auth, jobs and Sarvam integrations
-├── docs/                     # Demo script, testing notes and privacy decisions
-└── .env.example              # Placeholder variable names only, once implemented
+├── .env.example
+├── .github/workflows/backend-tests.yml
+├── config/sarvam-models.json          # Explicit model/voice candidates; gate status in evidence
+├── backend/
+│   ├── pyproject.toml
+│   ├── app/                          # Provider, audio, grounding and verification modules
+│   └── tests/                        # Unit tests and explicit live Hindi gate
+├── frontend/public/prompts/hi/        # Fixed generated Hindi audio; human review pending
+├── docs/verification/                # Actual results and pending human-review record
+└── .local/phase1/                     # Ignored synthetic sample audio and local review page
 ```
 
 ## Team

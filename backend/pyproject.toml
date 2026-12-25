@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "baatcheet-backend"
+version = "0.1.0"
+description = "BaatCheet Hindi pipeline and explicit verification gate"
+requires-python = ">=3.11"
+dependencies = ["sarvamai==0.1.52", "python-dotenv==1.2.2", "pydantic==2.14.4", "httpx==0.29.0"]
+
+[project.optional-dependencies]
+test = ["pytest==9.2.0"]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = ["live: real paid Sarvam API integration; credentials and fixtures required"]
+addopts = "--strict-markers --tb=short"
