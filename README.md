@@ -1,0 +1,397 @@
+# 🪷 BaatCheet — A Voice Bridge for Families
+
+> Speak naturally. Share across languages. Find a reason to call again.
+
+BaatCheet helps family members stay connected across language and distance. A sender records a short voice note, reviews its translation, and shares a private voice card. The recipient can listen to both the original voice and the translated audio, then reply in their own language. The sender receives a translated reply and a Family Thread: open conversation topics with source-linked follow-up questions.
+
+**Hackathon track:** Call Family More  
+**Status:** Proposed MVP — the features below are the build plan, not a claim that they are implemented.  
+**Demo:** _Add deployed URL_ · **Video:** _Add demo URL_
+
+## The problem
+
+Families want to stay in touch, but different languages, busy schedules and remembering details from previous conversations can make starting a call difficult. Existing translation tools can help with language, yet a translated message alone can lose the familiarity of a loved one's real voice.
+
+## The experience
+
+1. **Record:** A sender selects a family member and records a short message in English, Hinglish or a supported language.
+2. **Review:** BaatCheet transcribes and translates the message. The sender sees the original transcript, target-language translation and a back-translation into their own preferred language side by side. They can correct the source or translation; every edit requires fresh translation/back-translation as appropriate and a new review before sharing.
+3. **Share:** The sender shares a link through the device's share menu or WhatsApp. The card identifies the sender and offers separate controls for the original recording and clearly labelled AI-generated translation.
+4. **Reply:** The recipient opens the card, hears simple instructions in their chosen language, records a reply, listens back and sends it. No account or app installation is required for the recipient.
+5. **Reconnect:** The sender listens to the original reply, reads its translation and sees open topics in the Family Thread. Each suggested question links to an exact quote in the transcript. A call button opens the phone dialer when a phone number is available; after the call, the sender can manually mark topics as followed up or keep them open.
+
+Example: “Dadi mentioned her doctor’s visit. Ask how it went.” The source reply is available beside the suggestion so the sender can check the context.
+
+## MVP scope
+
+Build and test one complete two-way journey first. English/Hinglish ↔ Hindi is the only required language flow and hard gate. Tamil is optional: begin Tamil work only after the full Hindi flow passes all five phases. A Tamil failure or missing Tamil reviewer blocks Tamil alone and must not block the Hindi build or submission. Verify exact API models, modes and voices separately for every enabled language.
+
+**Included**
+
+- Sender profile and family member setup: name, relationship, preferred language, optional phone number and preferred form of address.
+- Browser recording, playback and retry; a clear maximum duration, initially 30 seconds.
+- Transcription, editable translation, mandatory back-translation into the sender’s preferred language and AI-generated translated audio.
+- Original and translated audio on a mobile-friendly, shareable voice card, with one primary action visible at each step and spoken guidance after the recipient taps play.
+- Recipient reply with recording preview and retry.
+- A Family Thread with open topics, source-linked follow-up questions, and manual topic closure after a call.
+- Call button and optional manual “Called” action.
+- Expiring, revocable card links; message deletion; basic consent and privacy notices.
+- A small developer-facing pipeline view showing actual processing stages and errors.
+
+**Later:** additional languages, scheduled reminders, family group summaries, phone-based access for non-smartphone users and consent-based voice cloning. These depend on research, implementation and testing; they are not MVP promises.
+
+BaatCheet does not diagnose health conditions or determine how urgent a call is. A conversation starter is a suggestion, not a safety alert. Users decide when to call.
+
+## Family Thread: the distinctive moment
+
+The Family Thread turns individual voice notes into a small, useful list of things the family might want to talk about again. For example, if Dadi says “My scan is on Friday,” a thread can show **Scan on Friday · Open · Date unconfirmed** and suggest “How did your scan go?” with the exact source quote and a link to the original reply. When the sender taps **Call Dadi**, they see the open topics before the dialer opens. After the call, they can mark each topic **Followed up** or **Keep open**.
+
+- Extract at most one or two candidate topics from a reply; the sender can edit, dismiss or reopen them. Do not automatically close a topic merely because a call was started or marked complete.
+- Show when the source was recorded and whether the sender has manually marked the topic as followed up. “Open” means it has not been manually closed, not proof nobody discussed it.
+- Require the model to return the exact source quote for each candidate. Normalize whitespace only, then check that the quote is a contiguous substring of the stored transcript; reject missing or mismatched quotes and show no suggestion for those candidates. Keep punctuation and wording intact. Link the verified quote to the original recording and transcript. Store `quote_translation` in the sender’s preferred language and show it directly under the original quote with the label **AI-generated translation**. Verify grounding against the original quote only; a translation is not substring evidence. Regenerate the quote translation when its source revision or display language changes; do not display a stale translation.
+- Exact matching prevents invented quotes from being displayed, but does not prove the transcript or the suggested question is correct. The sender can inspect the original audio and edit or dismiss a suggestion. Do not infer a diagnosis, urgency or outcome.
+- For the MVP, create topics from replies and let the sender close them manually. Automatic merging of similar topics or detecting that a call resolved one is future work.
+
+## A nearly wordless recipient card
+
+1. Show the sender's name and one large **Play** button, with an accessible label and a visual indicator.
+2. After the recipient taps Play, play the fixed, pre-generated, fluent-speaker-checked Hindi instruction audio, then play the original and clearly labelled translated message. Provide pause, replay and individual audio choices as secondary controls.
+3. When playback finishes, present one large **Reply** button. Play the fixed Hindi recording instruction audio; show a clear recording indicator and a stop control.
+4. Play back the reply and offer large **Send** and **Record again** choices. Explain microphone permission when needed.
+
+Hindi spoken instructions are fixed assets, not generated per request. Prepare the complete prompt set in phase 1: listen guidance, AI-translation announcement, reply guidance, recording start/stop, playback review, send/retry, permission guidance and recoverable-error guidance. Store versioned audio files and exact Hindi scripts under `frontend/public/prompts/hi/`, with a manifest of filenames, scripts, durations and fluent-reviewer sign-off in `docs/verification/hindi-prompts.md`. Phase 1 fails if any required asset, playback check or reviewer approval is missing. Runtime message audio remains generated from approved message text. Optional Tamil requires its own pre-generated, fluent-reviewed prompt set before Tamil is enabled; Hindi prompts do not count as Tamil accessibility coverage.
+
+Browsers can block audio autoplay, so the initial tap starts playback; do not depend on audio playing as soon as the page opens. Spoken prompts, screen-reader labels and readable text support different accessibility needs. Test the actual sequence with older adults on supported phones.
+
+## Product principles
+
+- **Real voice first:** preserve the sender's original voice alongside the translation. Never present synthetic speech as a person's real recording.
+- **Meaning before style:** preserve names, relationships, dates, numbers, negations and uncertainty. Do not add promises, emotions or medical details. Keep names and preferred forms of address as supplied.
+- **Human review:** the sender can correct transcripts and translations before sending. Treat uncertain speech as uncertain; allow a retry rather than silently guessing.
+- **Accessible by design:** large labelled controls, high contrast, keyboard and screen-reader support, readable native script, and spoken guidance where feasible. Test with actual older adults and low-bandwidth devices.
+- **Useful memory:** show the source, allow edits and deletion, and avoid unsupported mood or urgency labels.
+- **Honest sharing:** a recipient can reply through a link, but the link is a bearer credential: anyone who has it may be able to use it until it expires or is revoked.
+
+## Proposed architecture
+
+```mermaid
+flowchart LR
+    S[Sender: record and review] --> API[FastAPI backend]
+    API --> STT[Sarvam speech-to-text]
+    STT --> TR[Sarvam translation]
+    TR --> REVIEW[Sender reviews and edits]
+    REVIEW --> TTS[Sarvam text-to-speech]
+    TTS --> STORE[(Private database and media storage)]
+    STORE --> CARD[Shareable recipient voice card]
+    CARD --> REPLY[Recipient records reply]
+    REPLY --> API
+    API --> MEMORY[Source-linked conversation starter]
+    MEMORY --> CALL[Sender reviews and chooses to call]
+```
+
+The sender's outbound sequence is **record → transcribe → translate → back-translate → review/edit → confirm dates → generate speech → share**. If the sender edits the translated text, generate speech from the final approved text so the audio and displayed text agree.
+
+The inbound sequence is **reply → transcribe → translate → suggest a question → sender reviews source and decides whether to call**. The recipient can replay and retry before submission. If an AI step fails, show a recoverable error and preserve the recording until the user retries or discards it.
+
+### Fixed infrastructure choices
+
+| Layer | Fixed choice | Implementation |
+| --- | --- | --- |
+| Frontend | Next.js, TypeScript, Tailwind CSS | Render Docker web service |
+| API | FastAPI, Python, httpx | Separate Render Docker web service with FFmpeg installed |
+| Worker | Python worker | Render background worker; durable PostgreSQL jobs table, row locking and expiring leases |
+| Authentication | Supabase Auth email OTP | Supabase SDK sign-in; API verifies the access token using the official SDK and checks ownership |
+| Database | Supabase PostgreSQL | SQLAlchemy and Alembic; local Supabase PostgreSQL for development, no SQLite alternative |
+| Audio storage | Supabase Storage | Private `family-audio` bucket; local Supabase Storage for development |
+| AI | Sarvam SaaS APIs | Real calls; exact model IDs and voice IDs must pass phase 1 and be pinned in `config/sarvam-models.json` |
+
+Render hosts the frontend, API and worker; Supabase supplies auth, PostgreSQL and private audio storage. No alternative provider should be substituted silently. Follow the official [Supabase token verification](https://supabase.com/docs/reference/python/auth-getclaims), [private bucket](https://supabase.com/docs/guides/storage/buckets/fundamentals), [Render Docker](https://render.com/docs/docker) and [worker](https://render.com/docs/background-workers) documentation.
+
+The database job table is the queue: workers claim rows transactionally with `FOR UPDATE SKIP LOCKED`, heartbeat every 10 seconds and use a 60-second lease. Expired leases become failed jobs with `WORKER_INTERRUPTED`; explicit retry creates a new job. Do not run durable work in a request-local background task. Poll job status every two seconds; no SSE in the MVP.
+
+### Audio contract
+
+The browser probes `MediaRecorder.isTypeSupported` and prefers `audio/webm;codecs=opus`, then `audio/mp4`, then `audio/ogg;codecs=opus`. If none works, explain that recording is unsupported. The backend checks the actual container and stream with FFprobe, not just the supplied MIME type. Accept WebM/Opus, MP4/AAC and Ogg/Opus; reject other combinations. Upload limit: 10 MiB; decoded duration: greater than zero and at most 30 seconds. Check duration before and after conversion, and never silently trim.
+
+Normalize every accepted recording to **RIFF WAV, signed 16-bit little-endian PCM (`pcm_s16le`), 16,000 Hz, mono** before speech-to-text. Invoke FFmpeg with an argument list, generated temporary paths, a 30-second conversion timeout and no shell interpolation:
+
+```text
+ffmpeg -nostdin -v error -i INPUT -vn -ac 1 -ar 16000 -c:a pcm_s16le OUTPUT.wav
+```
+
+Preserve the original for playback, store the normalized WAV privately for processing, and clean temporary files in `finally`. Do not run `-t 30` to conceal overlong input. Treat the TTS response as a separate asset; verify its returned format before playback and do not assume it is the STT format.
+
+Pin and verify specific Sarvam model identifiers, supported language pairs, voices, audio formats, limits and account access during implementation. Do not claim a language works until both directions and all relevant stages have been tested. Sarvam's [language support documentation](https://docs.sarvam.ai/api/getting-started/supported-languages) and [speech-to-text FAQ](https://docs.sarvam.ai/api/speech-to-text/faq) are the starting points. The documentation states that speech-to-text audio longer than 30 seconds requires the Batch API; enforce the chosen limit and handle edge cases.
+
+The optional developer pipeline view should show real request status and timings; it must never imply that a cached or simulated result was generated live. Use the fixed job-status polling contract below.
+
+## Privacy and access
+
+- Authenticate the sender before exposing their family profiles, message history, recordings or deletion controls. Use Supabase Auth email OTP and verify every sender request; do not ship a publicly accessible dashboard.
+- Generate a separate high-entropy random token for each shared card. Set an expiry, allow revocation, store a hash of the token server-side and validate it on every card and media request. Avoid including personal information in the URL.
+- Keep recordings in private storage. Authorize playback through the sender's session or a valid card token, through an API streaming proxy that checks access on each request. Do not issue reusable storage URLs to recipients; revocation must block subsequent media requests too. Do not expose permanent public bucket URLs.
+- Explain to both participants that audio and text are processed by AI providers, and obtain consent before recording or processing. Explain that anyone with the link can access the card until it expires or is revoked.
+- Allow the sender to delete a message and its derived transcript, translation, audio and suggestions. Describe retention and deletion behavior clearly, including any provider retention outside the app's control. Provide a recipient contact/report path for deletion requests.
+- Apply upload size and duration limits, file-type validation, rate limiting and server-side API key management. Avoid logging audio, transcripts, tokens or sensitive personal details.
+- Review provider terms and configure actual retention periods before launch. These safeguards are implementation requirements, not guarantees of security.
+
+## Dates and review rules
+
+Every recording carries `recorded_at` as a UTC timestamp plus an IANA `recording_timezone` captured on the recording device. Store `received_at` independently; never substitute server arrival time for recording time. Missing or implausible recording metadata requires confirmation rather than a guessed date. The sender can correct the timezone/reference time with an audit entry.
+
+Keep expressions such as “Friday”, “kal” and “15 March” verbatim. Compute candidates relative to the recording's local date and grammatical context, but preserve ambiguity: “kal” may mean yesterday or tomorrow; a date without a year also needs confirmation. Store candidate dates separately from `resolved_date`. `resolved_date` stays null until the authenticated sender explicitly confirms a date. They can also choose `unresolved`, leaving it null. No due-date sorting or dated reminder may use an unconfirmed candidate. Recipient replies follow the same rule, with confirmation by the dashboard owner.
+
+The review displays the target text and its back-translation into the sender's preferred language. Back-translation is another model output, not a correctness guarantee. Approval requires acknowledgment of the current revision and all date expressions marked either confirmed or intentionally unresolved. Any source or translation edit invalidates earlier approval and regenerates the affected translation/back-translation. Audio is generated only from the approved target revision; sharing is blocked until that revision's audio succeeds.
+
+## Data model
+
+All IDs are UUIDs; timestamps are UTC RFC 3339. Foreign keys and ownership checks enforce these relationships.
+
+| Entity | Required fields and invariants |
+| --- | --- |
+| User | `id` = Supabase auth subject, `preferred_language` |
+| Family member | `id`, `owner_id`, `name`, `relationship`, `native_language`, `form_of_address`, nullable `phone_number` |
+| Message | `id`, `family_member_id`, `direction` (`outbound`/`inbound`), nullable `reply_to_card_id`, nullable `reply_to_message_id`, `recorded_at`, `recording_timezone`, `received_at`, private asset IDs, transcript, target text, back-translation, revision, review state |
+| Voice card | `id`, `message_id`, `message_revision`, token hash, `expires_at`, `revoked_at`; only an approved outbound message may be shared |
+| Date expression | `id`, `message_id`, `revision`, source quote, `candidate_dates`, nullable `resolved_date`, status (`pending`/`confirmed`/`unresolved`), confirmation actor/time |
+| Family topic | `id`, `family_member_id`, `source_message_id`, `source_revision`, `source_quote` (immutable verified original), `quote_translation` (AI-generated in the sender’s preferred language), `quote_translation_language`, editable title/question, `date_expression_id`, `status` (`open`/`closed`), revision, timestamps |
+| Job | `id`, `message_id`, kind, state, stage, attempt, error, lease and heartbeat timestamps |
+
+Every inbound message must reference both the card used and the outbound message it answers. Derive these on the server from the validated card, never from client-supplied IDs. Enforce that the card's message equals `reply_to_message_id` and that both messages belong to the same family member. Outbound messages have null reply references. Revocation prevents new replies but does not delete historical relationships. Deleting a message cascades to cards, replies, dates and topics; remove associated private assets through a durable cleanup job. If a source transcript is revised, revalidate quotes and hide invalidated topics pending extraction; never retain stale quotes as verified.
+
+## API contract
+
+This is the target contract to implement, not an existing API. Examples are **labelled contract fixtures**, not successful requests or real family data. Short IDs such as `m1` stand for UUIDs in examples only. JSON bodies reject unknown fields. Lists return `items` and `next_cursor`; default `limit=20`, maximum 100. Dates use ISO 8601; revision numbers start at 1. Responses use `application/json` except audio streaming and 204 responses.
+
+Sender calls require `Authorization: Bearer <Supabase access token>`. Card calls require `X-Card-Token`. On an incoming share link, read the token from the URL fragment and keep it in `sessionStorage` (key `baatcheet.cardToken`) so reload in the same tab works. A new fragment token replaces the saved token; a tokenless reload restores the saved token. Before removing the fragment from the address bar, render **Open in browser / Copy link** controls using the full share link, including its token. Once those controls are available and session storage succeeds, use `history.replaceState` to remove the fragment without navigation. Keep the controls available by reconstructing the full link from the saved token; never copy the tokenless address-bar URL. Open in browser uses that full link for the platform handoff; Copy link provides a fallback where an embedded browser cannot hand off automatically. If storage fails, retain the fragment and explain that reload persistence is unavailable. Clear the saved token and hide or disable these controls on expiry, revocation or explicit exit. Never put the token in localStorage, analytics, server-rendered pages or logs. Session storage supports reload in the same tab; another browser needs the full link. Apply `Cache-Control: no-store` and a no-referrer policy to cards. Never log token headers. Non-owned sender resources return 404.
+
+### Family setup and messages
+
+`POST /api/family` → 201:
+
+```json
+{"name":"Dadi","relationship":"grandmother","native_language":"hi-IN","form_of_address":"Dadi","phone_number":null}
+```
+
+```json
+{"id":"f1","name":"Dadi","relationship":"grandmother","native_language":"hi-IN","form_of_address":"Dadi","phone_number":null}
+```
+
+`POST /api/messages` is multipart/form-data, not a JSON audio body: `audio` is the binary file and `metadata` is a JSON string:
+
+```json
+{"family_member_id":"f1","source_language":"auto","recorded_at":"2026-12-24T10:00:00Z","recording_timezone":"Asia/Kolkata","consent":true}
+```
+
+Returns 202:
+
+```json
+{"message_id":"m1","job_id":"j1","state":"queued"}
+```
+
+`GET /api/messages/{id}` returns 200 with the current review document. Before transcription, text fields are null, dates are empty and `review_state` is `processing`. Example after processing:
+
+```json
+{"id":"m1","family_member_id":"f1","direction":"outbound","reply_to_card_id":null,"reply_to_message_id":null,"recorded_at":"2026-12-24T10:00:00Z","recording_timezone":"Asia/Kolkata","revision":1,"review_state":"needs_review","transcript":"I will call Friday.","source_language":"en-IN","target_language":"hi-IN","target_text":"मैं शुक्रवार को फ़ोन करूँगा।","back_translation":"I will call on Friday.","back_translation_language":"en-IN","dates":[{"id":"d1","source_quote":"Friday","candidate_dates":["2026-12-25"],"resolved_date":null,"status":"pending"}],"original_asset_id":"a1","translated_asset_id":null}
+```
+
+`GET /api/family/{id}/messages?limit=20&cursor=...` → 200 `{"items":[],"next_cursor":null}`; items have the message shape above.
+
+`PATCH /api/messages/{id}` → 202; edits start a fresh review job:
+
+```json
+{"revision":1,"transcript":"I will call Friday evening."}
+```
+
+```json
+{"message_id":"m1","revision":2,"job_id":"j2","state":"queued"}
+```
+
+Allow exactly one of `transcript`, `target_text`, or a pair of `recorded_at` and `recording_timezone` per edit, plus the required current `revision`. Source edits regenerate target text and back-translation; target edits regenerate back-translation; metadata edits regenerate date candidates and review. An inbound source edit regenerates its translation and topics. Conflicting revisions return 409. Reject edits while a processing job is active. Editing a shared message revokes all existing cards for it and invalidates its generated audio; it must be reviewed and shared again. Jobs check the current revision before committing output. Incoming original transcripts remain recoverable in the audit history and are deleted with the message.
+
+`PUT /api/messages/{id}/dates/{date_id}` → 200:
+
+```json
+{"revision":1,"status":"confirmed","resolved_date":"2026-12-25"}
+```
+
+```json
+{"id":"d1","message_id":"m1","revision":1,"source_quote":"Friday","candidate_dates":["2026-12-25"],"status":"confirmed","resolved_date":"2026-12-25"}
+```
+
+Alternatively send `{"revision":1,"status":"unresolved","resolved_date":null}`. A confirmed date must be a valid date but may differ from candidates; record the sender's selection and time. Updating a date decision does not change the text revision. Pending date decisions block outbound approval; an inbound topic may remain undated while its date is pending.
+
+`POST /api/messages/{id}/approve` → 202 for outbound messages:
+
+```json
+{"revision":1,"back_translation_reviewed":true}
+```
+
+```json
+{"message_id":"m1","revision":1,"job_id":"j3","state":"queued"}
+```
+
+Reject missing/stale back-translations or pending date decisions. TTS failure leaves the message unshareable. Inbound replies need no TTS approval; they are translated for the sender's review.
+
+### Cards, replies and media
+
+`POST /api/messages/{id}/cards` with `{"revision":1}` → 201:
+
+```json
+{"id":"c1","message_id":"m1","expires_at":"2026-12-31T10:00:00Z","share_url":"https://example.invalid/card#TOKEN"}
+```
+
+Expiry is seven days after creation. Replace the example host with the configured frontend origin. Return the raw token only inside the immediate creation response's `share_url`; persist its hash on the card. Card creation is the exception to ordinary response replay: repeating the same `Idempotency-Key` and identical payload atomically revokes the earlier card for that key and issues a new card with a new token, returning 201 with the same response shape and a fresh `id`, expiry and `share_url`. A changed payload still returns `IDEMPOTENCY_CONFLICT`. Serialize concurrent requests for the same actor/key so only the latest issued card remains active; the client serializes creation retries and uses the latest response. If a response is lost, another retry rotates the card again; never attempt to recover a previous raw token. The replay record may reference the latest card ID, actor, route, request fingerprint and timestamps, but must never contain `share_url`, raw tokens or a response body containing either. This also applies to logs, traces and error reports. `GET /api/card` with `X-Card-Token` → 200:
+
+```json
+{"card_id":"c1","message_id":"m1","sender_name":"Sample sender","language":"hi-IN","original_asset_id":"a1","translated_asset_id":"a2","translated_text":"मैं शुक्रवार को फ़ोन करूँगा।","expires_at":"2026-12-31T10:00:00Z"}
+```
+
+`POST /api/card/replies` uses the same multipart fields as upload, but metadata contains only:
+
+```json
+{"recorded_at":"2026-12-24T11:00:00Z","recording_timezone":"Asia/Kolkata","consent":true}
+```
+
+Returns 202:
+
+```json
+{"message_id":"m2","reply_to_card_id":"c1","reply_to_message_id":"m1","job_id":"j4","state":"queued"}
+```
+
+Limit card access to its displayed outbound assets and submission/job status of its replies; never return the owner's timeline or topics. `GET /api/media/{asset_id}` streams the stored audio with its actual content type and range support. Accept either sender auth or a card token, validate access on every request and disallow unrelated assets. `DELETE /api/cards/{id}` revokes immediately and returns 204. `DELETE /api/messages/{id}` returns 202 `{"job_id":"j5","state":"queued"}`; hide the data immediately, then delete storage assets through the cleanup job. Report cleanup failure through that job rather than claiming deletion completed.
+
+### Family topics
+
+`GET /api/family/{id}/topics?status=open&limit=20&cursor=...` → 200; `status` accepts `open`, `closed`, or `all`:
+
+```json
+{"items":[{"id":"t1","family_member_id":"f1","source_message_id":"m2","source_revision":1,"source_quote":"मेरा स्कैन शुक्रवार को है।","quote_translation":"My scan is on Friday.","quote_translation_language":"en-IN","title":"Scan","question":"How did the scan go?","date_expression_id":"d2","resolved_date":null,"date_status":"pending","status":"open","revision":1}],"next_cursor":null}
+```
+
+`PATCH /api/topics/{id}` edits only the title and/or question:
+
+```json
+{"revision":1,"title":"Ask about the scan","question":"How did your appointment go?"}
+```
+
+Return 200 with the full topic object above and `revision` incremented. Source IDs and quotes are immutable. `quote_translation` and `quote_translation_language` are server-generated read-only fields returned on every topic; display the translation below the original quote with **AI-generated translation**. Topic edits cannot overwrite them. `POST /api/topics/{id}/close` and `POST /api/topics/{id}/reopen` each accept `{"revision":2}` and return the full updated topic with incremented revision and the requested status. Repeat calls at the current revision leave an already matching state unchanged. Stale revisions return 409. Topics are generated from verified replies; no `/api/suggestions` resource exists.
+
+### Jobs, retries and errors
+
+`GET /api/jobs/{id}` → 200:
+
+```json
+{"id":"j1","message_id":"m1","kind":"outbound_review","state":"running","stage":"back_translate","attempt":1,"error":null}
+```
+
+Kinds: `outbound_review`, `outbound_audio`, `inbound_reply`, `delete_message`. States: `queued → running → succeeded` or `queued/running → failed`. Terminal jobs never return to running. Stages: `queued`, `normalize`, `transcribe`, `translate`, `back_translate`, `extract_topics`, `verify_quotes`, `synthesize`, `delete_assets`, `complete`. Only relevant stages run for each kind. A succeeded job reports `stage:complete`; a failed job retains the failing stage. `attempt` starts at 1 and increments across explicit retries. Extraction failures are visible failed inbound jobs even if translation already succeeded; retry resumes extraction without retranscribing. Message review states: `processing`, `needs_review`, `generating_audio`, `ready`, `failed`, `deleting`. Outbound review success gives `needs_review`; approved audio success gives `ready`; inbound translation success gives `needs_review`. Errors set `failed` and retain recoverable inputs. Deletion success removes the message but retains a non-content job receipt.
+
+A card can poll only jobs created through that card's reply endpoint and receives the job shape with no transcript. `POST /api/jobs/{id}/retry` accepts `{}` and returns 202 `{"job_id":"j6","retry_of":"j1","state":"queued"}`. Sender owners may retry failed jobs; cards may retry only their own failed reply jobs while valid. Retry reuses completed stages of the same message revision; changed input requires a new review. Enforce one active job per message/kind/revision and idempotent stage writes. All mutation POSTs require a UUID `Idempotency-Key`: identical requests replay their response except card creation, which revokes and reissues as specified above; a reused key with a changed payload returns 409. Persist replay records for 24 hours, scoped to actor and route. Never store raw tokens or `share_url` in replay records; persist only non-secret replay metadata for card creation. Authenticate and validate current access before any replay or rotation, including card expiry/revocation checks. Rotation behavior applies while the key record is retained; a key reused after retention is treated as a new request.
+
+Every error uses this envelope, including FastAPI validation errors:
+
+```json
+{"error":{"code":"REVISION_CONFLICT","message":"Refresh the message before editing.","retryable":false,"request_id":"req-123","details":{"current_revision":2}}}
+```
+
+A failed job uses the same error object in its `error` field. Never return provider secrets or raw internal exceptions.
+
+| HTTP | Error codes |
+| --- | --- |
+| 400 | `INVALID_REQUEST`, `INVALID_AUDIO`, `RECORDING_METADATA_INVALID` |
+| 401 | `AUTH_REQUIRED`, `AUTH_INVALID`, `CARD_INVALID` |
+| 403 | `CONSENT_REQUIRED` |
+| 404 | `NOT_FOUND` |
+| 409 | `REVISION_CONFLICT`, `INVALID_STATE`, `IDEMPOTENCY_CONFLICT`, `REVIEW_REQUIRED`, `DATE_CONFIRMATION_REQUIRED` |
+| 410 | `CARD_EXPIRED`, `CARD_REVOKED` |
+| 413 | `UPLOAD_TOO_LARGE`, `AUDIO_TOO_LONG` |
+| 415 | `UNSUPPORTED_AUDIO` |
+| 422 | `VALIDATION_ERROR`, `LANGUAGE_UNSUPPORTED` |
+| 429 | `RATE_LIMITED` (include `Retry-After`) |
+| 502 | `PROVIDER_FAILED`, `PROVIDER_OUTPUT_INVALID`, `STORAGE_FAILED` |
+| 503 | `PROVIDER_UNAVAILABLE`, `WORKER_INTERRUPTED` |
+| 504 | `CONVERSION_TIMEOUT`, `PROVIDER_TIMEOUT` |
+
+Only transient provider, storage, rate-limit, interrupted-worker and timeout errors have `retryable:true`; edits or reauthentication resolve other errors. Invalid extracted quotes are dropped and counted in the job report; do not turn them into invented suggestions. Invalid structured provider output fails the extraction stage visibly, with the original reply still accessible.
+
+## Agent execution rules and phase gates
+
+Phase 1 is a **Hindi-only hard gate**. Verify English/Hinglish capture, both Hindi translation directions, pinned model IDs, selected voices, back-translation, quote translation and structured topic extraction using real APIs. Also generate, play and obtain fluent-speaker sign-off for every fixed Hindi instruction prompt. If a required Hindi language/model or prompt fails, lacks credentials or lacks a reviewer, **stop implementation after documenting the blocker**: stage, model/language or prompt asset, request ID if applicable, sanitized error and reproducible command. Report to the user; never substitute simulated output. A failed Hindi automated check or missing Hindi reviewer sign-off keeps this gate closed.
+
+Tamil is optional and starts only after the complete Hindi flow passes phases 1–5, including deployed checks and human review. Record a separate Tamil enablement gate covering the same pipeline, prompt assets and fluent review. A Tamil failure, unavailable model or missing Tamil reviewer blocks only Tamil: report it, leave Tamil disabled and continue maintaining or submitting the passed Hindi flow. Required Hindi tests do not require Tamil credentials, assets or sign-off.
+
+Never use silent mocks, invented evaluation outcomes or fake live demo data. Unit tests may use explicitly named fixtures/test doubles to exercise errors and access rules, but they do not satisfy real integration gates. Any seeded data must have `is_seed:true` in its fixture metadata and a visible **Sample data** label in the UI and video. Required Hindi integration tests fail rather than skip when credentials or required fixtures are missing. Optional Tamil tests run as a separate explicitly requested suite; missing Tamil prerequisites fail that suite and block Tamil alone. Never print secrets in reports.
+
+These commands are acceptance interfaces that must be implemented in their respective phases; they are not available yet. `pytest` runs from `backend/`; `npm` commands run from `frontend/`. Tests must exit nonzero on failure and save actual evidence in `docs/verification/`. Human checks are additional gates, never replaced by invented assertions.
+
+| Phase | Deliverable | Required runnable acceptance checks |
+| --- | --- | --- |
+| 1 | Pinned provider configuration and real audio pipeline | `python -m pytest tests/integration/test_sarvam_gate.py -m live --strict-markers` — real English/Hinglish STT, both Hindi translation directions, back-translation, quote translation, TTS and grounded JSON extraction; FFprobe verifies outputs. Include fixed Hindi prompt asset/manifest/playback tests and Hindi fluent-reviewer sign-off. Stop on any required Hindi failure. |
+| 2 | Sender auth, upload, dates and reviewed back-translation | `python -m pytest tests/acceptance/test_sender.py` — real local Supabase auth/database/storage, ownership denial, edit invalidation, ambiguous dates, approval and idempotency. `npm run test:e2e -- sender.spec.ts` exercises the review UI against a real configured pipeline. |
+| 3 | Voice-led cards and correctly linked replies | `python -m pytest tests/acceptance/test_cards.py` — expiry/revocation including media, secret-free card replay records and revoke/reissue retries, reply foreign keys, MIME/duration rejection and range playback. `npm run test:e2e -- recipient.spec.ts` tests play/record/retry/send, denied mic and network errors, sessionStorage reload recovery, full-link controls before address-bar cleanup, copy/handoff and storage-failure fallback. |
+| 4 | Verified Family Thread and lifecycle API | `python -m pytest tests/acceptance/test_topics.py` — substring rejection, original quote plus read-only quote translation and its AI label, revision invalidation, confirmed-only dates, list/edit/close/reopen, source deletion and ownership. `npm run test:e2e -- thread.spec.ts` verifies source access and manual closure. |
+| 5 | Deployed flow, evaluation and recovery | `python -m pytest tests/integration/test_deployed_flow.py -m live --strict-markers` and `npm run test:e2e -- deployed.spec.ts` — real two-way flow, retries, worker interruption and asset cleanup against a dedicated test account. Publish the 20-case report and complete the human accessibility/usability checks. |
+
+Use local Supabase for repeatable service tests; deployed checks use an isolated account and test namespace. Browser recording fixtures and synthetic test identities must be labelled. Chromium and WebKit automation complement manual Android Chrome and iPhone Safari checks; they do not certify those devices. Keep the five-day schedule as a target, not permission to bypass a gate.
+
+## Code-mixing acceptance case
+
+Use a consented or clearly labelled sample that mixes languages, a name, a date, a number and a negation. Example input: “Amma, Ravi ka appointment 15 March ko hai, lekin woh kal nahi jaa raha.” Have a fluent speaker verify the intended meaning before recording. Show the original recording, transcript and final translation side by side; visibly check **Ravi**, **15 March**, the ambiguous **kal** and the negation, then show explicit date confirmation against the recording timestamp. Never claim the pipeline passed until the actual output is reviewed, and do not quietly correct a failure in the demo without showing that it was edited.
+
+## Validation
+
+### Publish a small evidence report
+
+Before submission, prepare approximately 20 consented or synthetic test utterances across the language directions actually demonstrated. Include multiple cases involving names, dates and numbers, negation, code-mixing, unclear audio and honorifics. A fluent speaker should define the expected meaning and independently review the transcript and translation; record whether sender edits were required. This is a small qualitative evaluation, not a representative accuracy benchmark.
+
+Save the results in `docs/evaluation.md` once tested, with columns for case ID, language direction, challenge, expected meaning, observed transcript/translation, pass or fail, corrections, and notes. Report the number passed and failed for each category, including failures and any cases not tested. Use synthetic examples or permissioned, anonymized material; do not publish private family recordings or identifying details without consent. Do not populate the report with invented outcomes.
+
+
+- **Language quality:** Ask fluent speakers to check a small set of real, consented examples for meaning, names, numbers, negation and respectful address. Include code-mixing and unclear audio. Record errors rather than claiming blanket accuracy.
+- **Usability:** Ask at least one older adult to open a card, play both versions, record, replay and submit without coaching; note where they need help. Obtain consent and avoid using sensitive material in a public demo.
+- **Reliability:** Test permission denial, unsupported recording formats, network loss, failed AI requests, duplicate submissions and recording duration limits. Confirm users can recover or retry.
+- **Access and deletion:** Verify that expired and revoked tokens fail, one user cannot access another's messages, and deletion removes associated app-controlled data. Verify media URLs do not remain publicly accessible.
+- **Accessibility:** Check touch targets, contrast, screen-reader labels and keyboard navigation; test the supported mobile browsers and low-bandwidth conditions.
+- **Success measure:** Observe whether the recipient can independently send a reply and whether the sender chooses to place or record a follow-up call. With a small demo sample, report observations rather than broad impact claims.
+
+## Human tasks
+
+### Demo story
+
+Open with one specific, consented moment: “Last week Dadi told me about her scan. I meant to ask how it went, but I forgot.” If this is fictional or reconstructed, say so. Show her earlier reply and the open **Scan on Friday** thread with its exact source quote.
+
+Then demonstrate a single loop: the grandchild records a messy Hinglish update with a name, date and negation; reviews the transcription and Hindi translation; and shares the card. Dadi taps Play, hears the original voice and translated audio, then records and sends a reply. The grandchild checks the new source-linked topic, taps **Call Dadi**, and manually marks the scan topic followed up after the call. Close by showing a concise summary of the actual evaluation results and one genuine limitation. The developer view can show real pipeline stages if time permits.
+
+Use consenting participants or clearly identified sample recordings. Do not expose a real private card link in the public demo.
+
+### Sarvam integration and submission checklist
+
+Planned integrations: **Saaras** for speech-to-text, **Sarvam Translate / Mayura** for translation, **Bulbul** for text-to-speech and **Sarvam 105B** for source-grounded candidate topics and follow-up questions. Verify the exact model IDs, language support, API access and pricing when building. Prism is outside the agreed MVP scope. Freeze the Hindi model configuration at the phase 1 gate; Hindi substitutions require a reported scope change and a repeated Hindi gate. Pin optional Tamil separately only after its enablement gate passes.
+
+- [ ] Verify the current hackathon rules, dates, scoring criteria and submission requirements from the organizer; the checklist below is a plan, not a claim about official points.
+- [ ] Make meaningful commits on each of the five planned build days if required or useful, without fabricating activity.
+- [ ] Publish two genuine progress posts if the rules call for them; include only approved demo material.
+- [ ] Complete the organizer's product feedback form if required or available.
+- [ ] Fill in the actual demo URL, video URL, team members and project status before submission; remove placeholders only when real details exist.
+- [ ] Include the measured results and limitations in `docs/evaluation.md`, and verify every claimed integration actually works.
+- [ ] Check the deployed demo, share-link expiry, privacy notices and submission links before submitting.
+
+## Local development
+
+The application has not yet been implemented, so setup commands, environment variables and deployment instructions will be added as the repository is built and verified. Expected prerequisites are Node.js, Python, FFmpeg/FFprobe, Docker with the Supabase CLI for local services, and a Sarvam API key kept server-side. Never commit keys or real family recordings.
+
+## Project structure (planned)
+
+```text
+baatcheet/
+├── README.md
+├── frontend/                 # Sender dashboard and recipient voice card
+├── backend/                  # FastAPI, auth, jobs and Sarvam integrations
+├── docs/                     # Demo script, testing notes and privacy decisions
+└── .env.example              # Placeholder variable names only, once implemented
+```
+
+## Team
+
+_Add team members and roles._
