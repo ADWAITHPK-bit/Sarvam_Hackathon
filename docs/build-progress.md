@@ -12,18 +12,24 @@ Only claim integrations verified by actual runs. The phase-one report records th
 
 Tamil is optional and begins only after the full Hindi flow passes. API success on synthetic speech is not proof of accuracy on family recordings.
 
-## Points to track
+## Points to track — updated live rules
 
-| Item | Evidence to prepare |
+The live scoring page was revised after the original 100-point table. It now has no overall maximum; the old caps should not guide submission planning.
+
+| Item | Current published points |
 | --- | --- |
-| Started, 5 progress points | Public code with a real successful Sarvam API call |
-| Building, 15 progress points | Core user flow working at a live URL or in a demo clip |
-| Shipped, 25 progress points | Final submission, verified setup README, working link or demo |
-| Sarvam products, up to 30 points | Three genuinely used products; document actual calls in public code |
-| Daily commits, up to 15 points | Meaningful commits pushed on five separate build days |
-| Social posts, up to 20 points | Two genuine progress posts, each separately added through the organizer's form |
-| Product feedback, 10 points | Detailed firsthand feedback submitted once with the registered email |
+| Progress | Started 10 → Building 30 → Shipped 50; keep the latest stage total |
+| Sarvam products | 10 each for the first three genuinely used products, then 5 each |
+| Commit days | 5 per build day; an additional 15 for committing on all five days |
+| Project assessment | Up to 50: functionality, Sarvam depth, usefulness, originality and polish, each 0–10 |
+| Indian languages | 2 per language working in the app, up to 10 languages |
+| Live app | 10 once for a publicly usable link |
+| Demo video and README | 10 for a working-project video, plus 5 for clear setup instructions |
+| Social posts | 4 each, up to five per day; count resets at midnight IST |
+| Product feedback | 10 once for detailed feedback using the registered email |
 
-Progress is a stage total (5 → 15 → 25), not cumulative. The leaderboard contributes 10% of the final score; judges review the other 90%. Refer to the [official event page](https://www.sarvam.ai/year-end-hackathon) for current rules. No leaderboard form, social post or feedback submission has been made by this code.
+Source: [official scoring page](https://www.sarvam.ai/year-end-hackathon#points), checked during this build. The leaderboard contributes 10% of the final result; judges review the other 90%. Organizer approval determines awards. No scores are claimed as earned by these files.
 
-Human tasks: use the registered Luma email to report verified progress; publish two posts tagging @SarvamAI and @SarvamForDevs; provide specific product feedback after actual API use; follow Discord's separate final-submission instructions. A daily commit is the only item here with a daily activity requirement.
+Our provider checks verify four product integrations, but language support at the provider level is not a completed app or a deployed demo. Report the current implemented milestone accurately.
+
+Human tasks: report verified progress with the registered Luma email, submit each genuine social post separately, provide firsthand product feedback, and follow Discord's separate final-submission instructions. No leaderboard form, social post or feedback submission has been sent by this code.

@@ -5,10 +5,15 @@
 BaatCheet helps family members stay connected across language and distance. A sender records a short voice note, reviews its translation, and shares a private voice card. The recipient can listen to both the original voice and the translated audio, then reply in their own language. The sender receives a translated reply and a Family Thread: open conversation topics with source-linked follow-up questions.
 
 **Hackathon track:** Call Family More
-**Status:** Phase 1 implemented: real Hindi provider checks and the owner’s fluent Hindi review passed. The sender dashboard, cards, authentication and deployment remain planned.
+**Status:** Recording/review interface and sender API implemented. Phase 1 passed; connecting hosted Supabase and running the authenticated phase-two gate are pending. Recipient cards and deployment remain planned.
 **Repository:** [ADWAITHPK-bit/Sarvam_Hackathon](https://github.com/ADWAITHPK-bit/Sarvam_Hackathon) · No deployed app or demo video yet.
 
 ## Current build evidence
+
+The recording/review milestone now includes the responsive Next.js page, email-OTP sign-in integration, family setup, browser recording/playback, editable transcript and Hindi translation, mandatory English back-translation review, recording-time correction, explicit date decisions and approved Hindi audio generation. The FastAPI routes, PostgreSQL migration, private Storage adapter and durable processing worker are implemented.
+
+**Verification:** 31 local backend tests, TypeScript checking, the production frontend build and two real-browser interface/layout checks passed. The full authenticated sender gate is **blocked on Supabase configuration**, not marked passed. No guest account, simulated history or silent provider fallback is provided. See [sender setup](docs/sender-setup.md) and [phase-two results](docs/verification/phase2-results.md).
+
 
 - **17 local tests passed:** exact-quote grounding, unresolved dates, error redaction, real WebM/Opus, MP4/AAC and Ogg/Opus conversion, overlong/oversized uploads and corrupt input.
 - **25 real Sarvam API calls succeeded:** `saaras:v4`, `mayura:v1`, `bulbul:v4-flash` and `sarvam-105b-conversations`. This verifies four product integrations at the provider level; it does not establish language accuracy or a completed user flow.
@@ -294,7 +299,7 @@ Return 200 with the full topic object above and `revision` incremented. Source I
 {"id":"j1","message_id":"m1","kind":"outbound_review","state":"running","stage":"back_translate","attempt":1,"error":null}
 ```
 
-Kinds: `outbound_review`, `outbound_audio`, `inbound_reply`, `delete_message`. States: `queued → running → succeeded` or `queued/running → failed`. Terminal jobs never return to running. Stages: `queued`, `normalize`, `transcribe`, `translate`, `back_translate`, `extract_topics`, `verify_quotes`, `synthesize`, `delete_assets`, `complete`. Only relevant stages run for each kind. A succeeded job reports `stage:complete`; a failed job retains the failing stage. `attempt` starts at 1 and increments across explicit retries. Extraction failures are visible failed inbound jobs even if translation already succeeded; retry resumes extraction without retranscribing. Message review states: `processing`, `needs_review`, `generating_audio`, `ready`, `failed`, `deleting`. Outbound review success gives `needs_review`; approved audio success gives `ready`; inbound translation success gives `needs_review`. Errors set `failed` and retain recoverable inputs. Deletion success removes the message but retains a non-content job receipt.
+Kinds: `outbound_review`, `outbound_audio`, `inbound_reply`, `delete_message`. States: `queued → running → succeeded` or `queued/running → failed`. Terminal jobs never return to running. Stages: `queued`, `normalize`, `transcribe`, `translate`, `back_translate`, `extract_dates`, `extract_topics`, `verify_quotes`, `synthesize`, `delete_assets`, `complete`. Only relevant stages run for each kind. A succeeded job reports `stage:complete`; a failed job retains the failing stage. `attempt` starts at 1 and increments across explicit retries. Extraction failures are visible failed inbound jobs even if translation already succeeded; retry resumes extraction without retranscribing. Message review states: `processing`, `needs_review`, `generating_audio`, `ready`, `failed`, `deleting`. Outbound review success gives `needs_review`; approved audio success gives `ready`; inbound translation success gives `needs_review`. Errors set `failed` and retain recoverable inputs. Deletion success removes the message but retains a non-content job receipt.
 
 A card can poll only jobs created through that card's reply endpoint and receives the job shape with no transcript. `POST /api/jobs/{id}/retry` accepts `{}` and returns 202 `{"job_id":"j6","retry_of":"j1","state":"queued"}`. Sender owners may retry failed jobs; cards may retry only their own failed reply jobs while valid. Retry reuses completed stages of the same message revision; changed input requires a new review. Enforce one active job per message/kind/revision and idempotent stage writes. All mutation POSTs require a UUID `Idempotency-Key`: identical requests replay their response except card creation, which revokes and reissues as specified above; a reused key with a changed payload returns 409. Persist replay records for 24 hours, scoped to actor and route. Never store raw tokens or `share_url` in replay records; persist only non-secret replay metadata for card creation. Authenticate and validate current access before any replay or rotation, including card expiry/revocation checks. Rotation behavior applies while the key record is retained; a key reused after retention is treated as a new request.
 
@@ -319,7 +324,7 @@ A failed job uses the same error object in its `error` field. Never return provi
 | 422 | `VALIDATION_ERROR`, `LANGUAGE_UNSUPPORTED` |
 | 429 | `RATE_LIMITED` (include `Retry-After`) |
 | 502 | `PROVIDER_FAILED`, `PROVIDER_OUTPUT_INVALID`, `STORAGE_FAILED` |
-| 503 | `PROVIDER_UNAVAILABLE`, `WORKER_INTERRUPTED` |
+| 503 | `PROVIDER_UNAVAILABLE`, `WORKER_INTERRUPTED`, `SERVICE_NOT_CONFIGURED`, `SERVICE_UNAVAILABLE` |
 | 504 | `CONVERSION_TIMEOUT`, `PROVIDER_TIMEOUT` |
 
 Only transient provider, storage, rate-limit, interrupted-worker and timeout errors have `retryable:true`; edits or reauthentication resolve other errors. Invalid extracted quotes are dropped and counted in the job report; do not turn them into invented suggestions. Invalid structured provider output fails the extraction stage visibly, with the original reply still accessible.
@@ -332,7 +337,7 @@ Tamil is optional and starts only after the complete Hindi flow passes phases 1�
 
 Never use silent mocks, invented evaluation outcomes or fake live demo data. Unit tests may use explicitly named fixtures/test doubles to exercise errors and access rules, but they do not satisfy real integration gates. Any seeded data must have `is_seed:true` in its fixture metadata and a visible **Sample data** label in the UI and video. Required Hindi integration tests fail rather than skip when credentials or required fixtures are missing. Optional Tamil tests run as a separate explicitly requested suite; missing Tamil prerequisites fail that suite and block Tamil alone. Never print secrets in reports.
 
-The phase-one test command is implemented. Phase-two through phase-five commands below are acceptance interfaces to implement in their respective phases; those later tests are not available yet. `pytest` runs from `backend/`; `npm` commands run from `frontend/`. Tests must exit nonzero on failure and save actual evidence in `docs/verification/`. Human checks are additional gates, never replaced by invented assertions.
+Phase-one and phase-two test commands are implemented. The authenticated phase-two tests require real Supabase configuration; missing prerequisites fail explicitly. Phase-three through phase-five commands remain future acceptance interfaces. `pytest` runs from `backend/`; `npm` commands run from `frontend/`. Tests must exit nonzero on failure and save actual evidence in `docs/verification/`. Human checks are additional gates, never replaced by invented assertions.
 
 | Phase | Deliverable | Required runnable acceptance checks |
 | --- | --- | --- |
@@ -380,7 +385,7 @@ Planned integrations: **Saaras** for speech-to-text, **Sarvam Translate / Mayura
 
 - [ ] Verify the current hackathon rules, dates, scoring criteria and submission requirements from the organizer; the checklist below is a plan, not a claim about official points.
 - [ ] Make meaningful commits on each of the five planned build days if required or useful, without fabricating activity.
-- [ ] Publish two genuine progress posts if the rules call for them; include only approved demo material.
+- [ ] Publish genuine progress posts; the current rules award 4 points per approved post, up to five per day (reset at midnight IST). Include only approved demo material.
 - [ ] Complete the organizer's product feedback form if required or available.
 - [ ] Fill in the actual demo URL, video URL, team members and project status before submission; remove placeholders only when real details exist.
 - [ ] Include the measured results and limitations in `docs/evaluation.md`, and verify every claimed integration actually works.
@@ -388,7 +393,7 @@ Planned integrations: **Saaras** for speech-to-text, **Sarvam Translate / Mayura
 
 ## Local development
 
-Implemented now: a Python provider adapter, audio normalizer, topic grounding, fixed Hindi prompts, verification CLI and tests. The Next.js application and FastAPI HTTP routes have not been built yet.
+Implemented now: the Next.js recording/review interface, authenticated FastAPI sender routes, PostgreSQL migration, private Storage integration, worker, provider adapters, fixed Hindi prompts and verification tests. Follow [the sender setup guide](docs/sender-setup.md) to connect hosted Supabase and start the app. The authenticated end-to-end gate is pending that connection.
 
 Prerequisites: Python 3.11+, FFmpeg and FFprobe on PATH, and a Sarvam API key. On Windows the CLI also discovers the ignored `.tools/ffmpeg/*/bin/` build used locally; otherwise set `FFMPEG_PATH` and `FFPROBE_PATH` in `.env`. Install the tools from the [FFmpeg download page](https://ffmpeg.org/download.html). Node.js and Docker/local Supabase are needed for later phases.
 
@@ -433,7 +438,7 @@ Sarvam_Hackathon/
 │   ├── pyproject.toml
 │   ├── app/                          # Provider, audio, grounding and verification modules
 │   └── tests/                        # Unit tests and explicit live Hindi gate
-├── frontend/public/prompts/hi/        # Fixed Hindi audio; current assets approved
+├── frontend/                         # Next.js app, browser tests and fixed Hindi prompts
 ├── docs/verification/                # Actual results and recorded human approval
 └── .local/phase1/                     # Ignored synthetic sample audio and local review page
 ```
