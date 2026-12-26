@@ -12,6 +12,10 @@ Only claim integrations verified by actual runs. The phase-one report records th
 
 Tamil is optional and begins only after the full Hindi flow passes. API success on synthetic speech is not proof of accuracy on family recordings.
 
+## 26 December — incremental sender improvement
+
+The previous submission covered recording and translation review. The new increment makes saved voice notes accessible below the main workflow on phones and desktop, with reopen/playback, status labels, loading/empty/error feedback, refresh/retry, and explicit protection for unsaved edits or recordings. TypeScript, the production build, and three browser checks passed, including the real-service synthetic sender flow. See [submission copy, verification and screenshots](submission-2026-12-26.md). No external submission or earned points are claimed by this entry.
+
 ## Points to track — updated live rules
 
 The live scoring page was revised after the original 100-point table. It now has no overall maximum; the old caps should not guide submission planning.

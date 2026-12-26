@@ -35,6 +35,10 @@ export default function Home() {
   const [playback, setPlayback] = useState<string | null>(null);
   const [original, setOriginal] = useState<string | null>(null);
   const [history, setHistory] = useState<Message[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyError, setHistoryError] = useState("");
+  const [historyRefresh, setHistoryRefresh] = useState(0);
+  const [pendingNote, setPendingNote] = useState<Message | null>(null);
   const retryKeys = useRef(new Map<string, string>());
   const player = useRef<HTMLAudioElement | null>(null);
   const jobFailures = useRef(0);
@@ -63,7 +67,7 @@ export default function Home() {
     supabase.auth.getSession().then(({ data }) => setSession(data.session));
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_, next) => {
       setSession(next);
-      if (!next) { setFamilies([]); setFamilyId(""); setMessage(null); setJobId(null); setJob(null); setHistory([]); retryKeys.current.clear(); recorder.reset(); }
+      if (!next) { setFamilies([]); setFamilyId(""); setMessage(null); setJobId(null); setJob(null); setHistory([]); setHistoryError(""); setPendingNote(null); retryKeys.current.clear(); recorder.reset(); }
     });
     return () => subscription.unsubscribe();
   // Recorder reset is stable; subscribe once rather than on every recording state change.
@@ -72,9 +76,15 @@ export default function Home() {
   useEffect(() => { if (session) void loadFamilies(); }, [session, loadFamilies]);
   useEffect(() => {
     let active = true;
-    if (session && familyId) api<{items: Message[]}>(`/api/family/${familyId}/messages`).then(r => { if (active) setHistory(r.items); }).catch(e => { if (active) setError(errorText(e)); });
+    setHistory([]); setHistoryError("");
+    if (!session || !familyId) { setHistoryLoading(false); return; }
+    setHistoryLoading(true);
+    api<{items: Message[]}>(`/api/family/${familyId}/messages`)
+      .then(r => { if (active) setHistory(r.items); })
+      .catch(e => { if (active) setHistoryError(errorText(e)); })
+      .finally(() => { if (active) setHistoryLoading(false); });
     return () => { active = false; };
-  }, [session, familyId, message?.review_state]);
+  }, [session, familyId, message?.review_state, message?.revision, historyRefresh]);
   useEffect(() => {
     if (!jobId) return;
     let active = true;
@@ -156,6 +166,16 @@ export default function Home() {
     });
   }
   function newRecording() { recorder.reset(); setMessage(null); setJob(null); setReviewed(false); setError(""); setConsent(false); }
+  async function openSavedNote(item: Message) {
+    setPendingNote(null);
+    await act(async () => {
+      const current = await api<Message>(`/api/messages/${item.id}`);
+      const currentJob = current.current_job_id ? await api<Job>(`/api/jobs/${current.current_job_id}`) : null;
+      // Leave the current work intact if either request fails.
+      recorder.reset(); setConsent(false); setJobId(null); setJob(currentJob); acceptMessage(current);
+      requestAnimationFrame(() => document.getElementById("message-review")?.focus());
+    });
+  }
 
   return <div className="app-shell">
     <aside className="sidebar">
@@ -195,7 +215,7 @@ export default function Home() {
 
           {jobId && <section className="processing-card" role="status" aria-live="polite"><LoaderCircle className="spin" size={23}/><div><strong>{stages[job?.stage || "queued"] || "Preparing your message"}</strong><p>Your original recording is safe. This can take a moment.</p></div></section>}
 
-          {message && <section className="panel review-panel"><div className="panel-heading"><div><p className="eyebrow">MAKE SURE IT SOUNDS LIKE YOU</p><h2>{message.review_state === "ready" ? "Ready for a little connection." : "Your words, across languages."}</h2></div><span className="revision-badge">Version {message.revision}</span></div>
+          {message && <section id="message-review" tabIndex={-1} className="panel review-panel"><div className="panel-heading"><div><p className="eyebrow">MAKE SURE IT SOUNDS LIKE YOU</p><h2>{message.review_state === "ready" ? "Ready for a little connection." : "Your words, across languages."}</h2></div><span className="revision-badge">Version {message.revision}</span></div>
             {message.is_seed && <div className="sample-label">Sample data · not a real family message</div>}
             <p className="review-intro">For <strong>{selected?.name}</strong> · Check the English back-translation even if you don’t read Hindi. AI can miss context.</p>
             {original && <div className="original-audio"><span><Mic size={15}/> Your original voice</span><audio controls src={original} aria-label="Original message audio"/></div>}
@@ -216,21 +236,45 @@ export default function Home() {
           })}><RefreshCw size={15}/>{job.state === "failed" ? "Retry processing" : "Resume checking progress"}</button>}
 
           <div className="reassurance"><span><Heart size={16}/> Meaning stays yours.</span><span><Globe2 size={16}/> Language meets theirs.</span><span><ShieldCheck size={16}/> You’re always in control.</span></div>
+          {session && familyId && <SavedNotes items={history} familyName={selected?.name || "your family"} activeId={message?.id}
+            loading={historyLoading} error={historyError} disabled={working || recorder.state === "recording"}
+            onRefresh={() => setHistoryRefresh(value => value + 1)}
+            onOpen={item => { if (dirty || (!message && recorder.recording)) setPendingNote(item); else void openSavedNote(item); }}/>
+          }
         </div><aside className="context-column"><section className="gentle-card"><span className="flower-badge"><Flower2 size={26}/></span><p className="eyebrow">NO PERFECT WORDS NEEDED</p><h3>“Had lunch yet?”<br/>is a lovely place<br/>to start.</h3><p>A tiny update. A familiar voice.<br/>Sometimes, that’s everything.</p><div className="small-rule"/><span className="handwritten">Say a little. Mean a lot.</span></section><section className="how-card"><p className="eyebrow">A SMALL NOTE ON TRANSLATION</p><h3>Your voice, still at the heart.</h3><p>They’ll hear your original recording alongside a clearly labelled Hindi voice. You check the meaning before the translated audio is made.</p><span><Headphones size={16}/> Familiar first. Translated second.</span></section>
-          {session && history.length > 0 && <section className="history-card"><p className="eyebrow">YOUR RECENT NOTES</p>{history.slice(0, 4).map(item => <button key={item.id} disabled={working || recorder.state === "recording"} onClick={() => void act(async () => {
-            const current = await api<Message>(`/api/messages/${item.id}`); acceptMessage(current);
-            setJob(current.current_job_id ? await api<Job>(`/api/jobs/${current.current_job_id}`) : null);
-          })}><span>{new Date(item.recorded_at).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span><strong>{item.transcript?.slice(0, 44) || "Voice note"}</strong><small>{item.review_state.replaceAll("_", " ")}</small></button>)}</section>}
         </aside></div>
         <footer className="workspace-footer"><span>Little notes. Lasting connections.</span><span>Made with care, powered by Sarvam AI <span className="footer-flower">✳</span></span></footer>
       </main>
     </div>
     {authDialog && <AuthDialog onClose={() => setAuthDialog(false)}/>}
+    {pendingNote && <Modal title="Open this saved note?" onClose={() => setPendingNote(null)}><p>{dirty ? "Your text changes haven’t been saved. Opening a saved note will discard those changes." : "Your new recording hasn’t been submitted. Opening a saved note will discard that recording."} The saved note itself will stay unchanged.</p><div className="saved-note-confirm"><button className="secondary-button" onClick={() => setPendingNote(null)}>Keep working</button><button className="primary-button" onClick={() => void openSavedNote(pendingNote)}>Open saved note <ArrowRight size={16}/></button></div></Modal>}
     {familyDialog && <FamilyDialog onClose={() => setFamilyDialog(false)} onCreate={async body => {
       const result = await api<FamilyMember>("/api/family", { method: "POST", body: JSON.stringify(body) }, keyFor(`family:${JSON.stringify(body)}`));
       await loadFamilies(); setFamilyId(result.id); setFamilyDialog(false);
     }}/>}
   </div>;
+}
+
+function SavedNotes({ items, familyName, activeId, loading, error, disabled, onRefresh, onOpen }: {
+  items: Message[]; familyName: string; activeId?: string; loading: boolean; error: string; disabled: boolean;
+  onRefresh: () => void; onOpen: (item: Message) => void;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const labels: Record<Message["review_state"], string> = {
+    processing: "Processing", needs_review: "Needs review", generating_audio: "Creating audio",
+    ready: "Audio ready", failed: "Needs attention", deleting: "Deleting"
+  };
+  return <section className="saved-notes" aria-labelledby="saved-notes-heading" aria-busy={loading}>
+    <div className="saved-notes-heading"><div><p className="eyebrow">PICK UP WHERE YOU LEFT OFF</p><h2 id="saved-notes-heading">Saved voice notes</h2><p className="saved-notes-description">For {familyName} · Reopen a note to review or listen.</p></div><button className="secondary-button saved-notes-refresh" aria-label="Refresh saved notes" disabled={disabled || loading} onClick={onRefresh}><RefreshCw size={15} className={loading ? "spin" : ""}/><span>Refresh</span></button></div>
+    {loading ? <p className="saved-notes-feedback" role="status">Loading saved notes…</p>
+      : error ? <div className="saved-notes-feedback saved-notes-error" role="alert"><p>We couldn’t load your saved notes. {error}</p><button className="secondary-button" disabled={disabled} onClick={onRefresh}>Try again</button></div>
+      : !items.length ? <div className="saved-notes-empty"><Headphones size={24}/><div><strong>No saved notes for {familyName} yet.</strong><p>Record your first update above. It will appear here after you submit it.</p></div></div>
+      : <><div className="saved-notes-list">{items.slice(0, expanded ? items.length : 4).map(item => <button className={`saved-note ${activeId === item.id ? "is-current" : ""}`} key={item.id} aria-current={activeId === item.id ? "true" : undefined} disabled={disabled || item.review_state === "deleting"} onClick={() => onOpen(item)}>
+        <span className="saved-note-meta"><time dateTime={item.recorded_at}>{new Date(item.recorded_at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}</time><span className={`saved-note-status ${item.review_state === "ready" ? "is-ready" : ""}`}>{labels[item.review_state]}</span></span>
+        <strong>{item.transcript?.trim() || "Voice note awaiting transcript"}</strong>
+        <span className="saved-note-detail"><span>{item.is_seed ? "Sample data · " : ""}English / Hindi · Version {item.revision}</span><span>{activeId === item.id ? "Open now" : "Open note"}<ArrowRight size={14}/></span></span>
+      </button>)}</div>{items.length > 4 && <button className="secondary-button saved-notes-more" onClick={() => setExpanded(value => !value)}>{expanded ? "Show fewer notes" : `Show all ${items.length} notes`}</button>}<p className="saved-notes-limit">Your most recent notes, up to 20 per family member.</p></>}
+  </section>;
 }
 
 function DateDecision({ date, disabled, onDecide }: { date: DateExpression; disabled: boolean; onDecide: (value: string | null) => void }) {

@@ -10,6 +10,8 @@ BaatCheet helps family members stay connected across language and distance. A se
 
 ## Current build evidence
 
+**26 December — mobile saved notes:** saved voice notes now remain accessible below the sender workflow on phones and desktop. Users can reopen a saved review and its available audio, see clear note statuses, refresh/retry the list, and keep unsaved work before switching notes. See [today's submission and verification](docs/submission-2026-12-26.md) and the [implemented UI/UX guide](docs/UI-UX-README.md). This increment builds on the previously submitted recording/review flow.
+
 The recording/review milestone now includes the responsive Next.js page, email-OTP sign-in integration, family setup, browser recording/playback, editable transcript and Hindi translation, mandatory English back-translation review, recording-time correction, explicit date decisions and approved Hindi audio generation. The FastAPI routes, PostgreSQL migration, private Storage adapter and durable processing worker are implemented.
 
 **Verification:** 33 local backend tests, TypeScript checking, the production frontend build and two real-browser interface/layout checks passed. The real hosted backend acceptance test and authenticated browser sender test also passed, using explicitly synthetic audio/accounts and live provider calls. Browser verification includes editing, a fresh back-translation, explicit date decisions and approved Hindi playback. Email delivery was not tested. See [sender setup](docs/sender-setup.md) and [phase-two results](docs/verification/phase2-results.md).

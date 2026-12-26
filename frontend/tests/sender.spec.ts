@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { existsSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
 import path from "node:path";
 
 for (const file of ["../.env", ".env.local"]) {
@@ -12,8 +12,12 @@ test.use({
   launchOptions: { args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", `--use-file-for-fake-audio-capture=${sample}`] }
 });
 
-test("real Supabase session and labelled synthetic audio: record, review, edit and approve", async ({ page, context }) => {
-  test.setTimeout(240_000);
+test("real sender flow and mobile saved notes: reopen, protect edits and play approved audio", async ({ page, context }) => {
+  test.setTimeout(360_000);
+  page.setDefaultTimeout(30_000);
+  const evidence = path.resolve("../docs/verification/mobile-saved-notes");
+  mkdirSync(evidence, { recursive: true });
+  await page.setViewportSize({ width: 390, height: 844 });
   if (process.env.BAATCHEET_TEST_DIAGNOSTICS === "1") {
     page.on("response", response => {
       const url = new URL(response.url());
@@ -48,12 +52,14 @@ test("real Supabase session and labelled synthetic audio: record, review, edit a
     await context.grantPermissions(["microphone"]);
     await page.goto("/");
     await expect(page.getByRole("button", { name: "Sign out", exact: true })).toBeVisible();
-    await page.getByRole("button", { name: "Add a family member", exact: true }).click();
+    await page.getByRole("button", { name: "Someone you love", exact: true }).click();
     const dialog = page.getByRole("dialog");
     await dialog.getByLabel("Their name").fill("Sample grandmother");
     await dialog.getByLabel("What you call them").fill("Dadi");
     await dialog.getByRole("button", { name: "Add to my people" }).click();
-    await expect(dialog).not.toBeVisible();
+    await expect(dialog).not.toBeVisible({ timeout: 60_000 });
+    const savedNotes = page.getByRole("region", { name: "Saved voice notes" });
+    await expect(savedNotes.getByText("No saved notes for Sample grandmother yet.")).toBeVisible();
     await page.getByRole("checkbox", { name: /I agree to this recording/ }).check();
     await page.getByRole("button", { name: "Start recording", exact: true }).click();
     await expect(page.getByText("We’re listening.", { exact: true })).toBeVisible();
@@ -80,6 +86,88 @@ test("real Supabase session and labelled synthetic audio: record, review, edit a
     await approve.click();
     await expect(page.getByText("Approved Hindi audio", { exact: true })).toBeVisible({ timeout: 90_000 });
     await expect(page.getByLabel("Approved Hindi message")).toHaveAttribute("src", /^blob:/);
+
+    // Label the genuinely processed synthetic fixture, without fabricating text,
+    // review state, jobs or audio. Screenshots must identify sample material.
+    const stored = await admin.from("voice_messages").select("id, payload").eq("owner_id", owner!).single();
+    expect(stored.error).toBeNull();
+    const labelled = await admin.from("voice_messages").update({ payload: { ...stored.data!.payload, is_seed: true } }).eq("id", stored.data!.id).eq("owner_id", owner!);
+    expect(labelled.error).toBeNull();
+
+    // A reload discards local React state: the saved note must come back from
+    // the real authenticated list/detail endpoints, not an in-memory fixture.
+    await page.reload();
+    const savedNote = savedNotes.getByRole("button").filter({ hasText: "Dadi, Ravi is not going tomorrow." });
+    await expect(savedNote).toBeVisible();
+    await expect(savedNote).toContainText("Audio ready");
+    await expect(savedNote).toContainText("Sample data");
+    await expect(page.getByText("Approved Hindi audio", { exact: true })).not.toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await savedNotes.screenshot({ path: path.join(evidence, "mobile-saved-notes.png") });
+
+    await savedNote.click();
+    await expect(page.locator("#transcript")).toHaveValue("Dadi, Ravi is not going tomorrow.");
+    await expect(page.locator("#translation")).not.toHaveValue("");
+    await expect(page.getByText("BACK IN ENGLISH · AI-GENERATED")).toBeVisible();
+    const originalAudio = page.getByLabel("Original message audio");
+    await expect(originalAudio).toHaveAttribute("src", /^blob:/);
+    await originalAudio.evaluate((audio: HTMLAudioElement) => audio.play());
+    await expect.poll(() => originalAudio.evaluate((audio: HTMLAudioElement) => audio.currentTime)).toBeGreaterThan(0);
+    await originalAudio.evaluate((audio: HTMLAudioElement) => audio.pause());
+    const approvedAudio = page.getByLabel("Approved Hindi message");
+    await expect(approvedAudio).toHaveAttribute("src", /^blob:/);
+    await approvedAudio.evaluate((audio: HTMLAudioElement) => audio.play());
+    await expect.poll(() => approvedAudio.evaluate((audio: HTMLAudioElement) => audio.currentTime)).toBeGreaterThan(0);
+    await approvedAudio.evaluate((audio: HTMLAudioElement) => audio.pause());
+    await expect(savedNote).toHaveAttribute("aria-current", "true");
+
+    // Opening history must not silently overwrite an unsaved text correction.
+    await page.locator("#transcript").fill("Unsaved sample correction");
+    await savedNote.click();
+    const warning = page.getByRole("dialog", { name: "Open this saved note?" });
+    await expect(warning).toBeVisible();
+    await warning.getByRole("button", { name: "Keep working" }).click();
+    await expect(page.locator("#transcript")).toHaveValue("Unsaved sample correction");
+    await savedNote.click();
+    await warning.getByRole("button", { name: "Open saved note", exact: true }).click();
+    await expect(page.locator("#transcript")).toHaveValue("Dadi, Ravi is not going tomorrow.");
+    await expect(approvedAudio).toHaveAttribute("src", /^blob:/);
+    await page.screenshot({ path: path.join(evidence, "mobile-reopened-note.png"), fullPage: true });
+
+    // Resizing keeps the same opened message; there is a single history list.
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await expect(savedNotes).toHaveCount(1);
+    await expect(savedNote).toHaveAttribute("aria-current", "true");
+    await expect(page.locator("#transcript")).toHaveValue("Dadi, Ravi is not going tomorrow.");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    // Capture the fixed sidebar at the top of the page, rather than at the
+    // scroll offset left by opening a note on mobile.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.screenshot({ path: path.join(evidence, "desktop-reopened-note.png"), fullPage: true });
+
+    // An unsubmitted microphone capture also needs explicit discard consent.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByRole("button", { name: "New voice note", exact: true }).click();
+    await page.getByRole("checkbox", { name: /I agree to this recording/ }).check();
+    await page.getByRole("button", { name: "Start recording", exact: true }).click();
+    await expect(page.getByText(/01 \/ 30 seconds/)).toBeVisible();
+    await page.getByRole("button", { name: "Stop recording", exact: true }).click();
+    await savedNote.click();
+    await expect(warning).toContainText("Your new recording hasn’t been submitted");
+    await warning.getByRole("button", { name: "Keep working" }).click();
+    await expect(page.getByLabel("Your original recording", { exact: true })).toHaveAttribute("src", /^blob:/);
+    await savedNote.click();
+    await warning.getByRole("button", { name: "Open saved note", exact: true }).click();
+    await expect(page.getByText("Approved Hindi audio", { exact: true })).toBeVisible();
+
+    // Exercise a real browser offline failure and recover without mock responses.
+    await context.setOffline(true);
+    await savedNotes.getByRole("button", { name: "Refresh saved notes" }).click();
+    await expect(savedNotes.getByRole("alert")).toContainText("We couldn’t load your saved notes");
+    await context.setOffline(false);
+    await savedNotes.getByRole("button", { name: "Try again", exact: true }).click();
+    await expect(savedNote).toBeVisible();
+    await expect(savedNote).toHaveAttribute("aria-current", "true");
   } finally {
     if (owner) await cleanupSyntheticUser(admin, owner);
   }
