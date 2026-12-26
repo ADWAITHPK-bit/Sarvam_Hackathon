@@ -14,7 +14,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 from pydantic import ValidationError
-from sqlalchemy import delete, func, select, text
+from sqlalchemy import delete, func, select, text, update
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from supabase import ClientOptions, create_client
 
@@ -22,7 +22,7 @@ from app import storage
 from app.audio import AudioError, MAX_BYTES, probe
 from app.config import load_settings
 from app.dates import validate_recording
-from app.db import Asset, DateRow, Family, JobRow, MessageRow, Replay, now, session
+from app.db import Asset, Card, DateRow, Family, JobRow, MessageRow, Replay, Topic, now, session
 from app.errors import AppError
 from app.schemas import ApprovalInput, DateInput, EditInput, EmptyInput, FamilyInput, UploadMetadata
 
@@ -36,8 +36,8 @@ async def lifespan(app):
 app = FastAPI(title="BaatCheet sender API", version="0.2.0", lifespan=lifespan)
 load_settings()
 origins = os.environ.get("CORS_ORIGINS", "http://127.0.0.1:3000,http://localhost:3000").split(",")
-app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST", "PATCH", "PUT"],
-                   allow_headers=["Authorization", "Content-Type", "Idempotency-Key", "Range"],
+app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE"],
+                   allow_headers=["Authorization", "Content-Type", "Idempotency-Key", "Range", "X-Card-Token"],
                    expose_headers=["Content-Range", "Accept-Ranges"])
 
 
@@ -101,10 +101,21 @@ def db_session():
         raise
 
 
-def owned(db, model, identifier, owner, *, lock=False):
+def require_access_headers(authorization: str | None = Header(default=None), x_card_token: str | None = Header(default=None)):
+    # Reject anonymous calls before constructing a database session. This also
+    # preserves the auth boundary in fresh installs and credential-free CI.
+    if not authorization and not x_card_token:
+        raise AppError('AUTH_REQUIRED', 'Sign in to continue.', 401)
+    if authorization and not authorization.startswith('Bearer '):
+        raise AppError('AUTH_REQUIRED', 'Sign in to continue.', 401)
+    if x_card_token and len(x_card_token) > 200:
+        raise AppError('CARD_INVALID', 'This voice-card link is not valid.', 401)
+
+
+def owned(db, model, identifier, owner, *, lock=False, allow_deleting=False):
     query = select(model).where(model.id == identifier, model.owner_id == owner)
     row = db.scalar(query.with_for_update() if lock else query)
-    if row is None:
+    if row is None or (model is MessageRow and row.review_state == 'deleting' and not allow_deleting):
         raise AppError("NOT_FOUND", "That item could not be found.", 404)
     return row
 
@@ -136,6 +147,8 @@ def replay(db, owner, route, key, payload):
     if row:
         if row.fingerprint != fingerprint:
             raise AppError("IDEMPOTENCY_CONFLICT", "This retry key was already used for a different request.", 409)
+        if row.response.get('deleted'):
+            raise AppError('NOT_FOUND', 'That item was deleted. Start a new message instead of retrying it.', 404)
         return row.response, None
     db.execute(text("SELECT pg_advisory_xact_lock(hashtextextended(:value, 0))"),
                {"value": f"sender-rate:{owner}"})
@@ -159,17 +172,22 @@ def enqueue(db, message, kind, *, payload=None, attempt=1):
     return {"message_id": str(message.id), "job_id": str(job.id), "state": "queued", "revision": message.revision}
 
 
-def serialize_family(row):
-    return {"id": str(row.id), **{key: getattr(row, key) for key in
+def serialize_family(row, db=None):
+    count = db.scalar(select(func.count()).select_from(Topic).join(MessageRow, Topic.source_message_id == MessageRow.id).where(
+        Topic.family_member_id == row.id, Topic.owner_id == row.owner_id, Topic.status == 'open',
+        Topic.source_revision == MessageRow.revision, MessageRow.review_state != 'deleting')) if db else 0
+    return {"id": str(row.id), 'open_topic_count': count, **{key: getattr(row, key) for key in
             ["name", "relationship", "native_language", "form_of_address", "phone_number"]}}
 
 
 def serialize_message(db, row):
     dates = db.scalars(select(DateRow).where(DateRow.message_id == row.id, DateRow.revision == row.revision).order_by(DateRow.id)).all()
-    payload = {key: value for key, value in row.payload.items() if key != "audit"}
+    payload = {key: value for key, value in row.payload.items() if key not in ["audit", "extracted_topics", "dates_revision", "topics_revision"]}
     current_job = db.scalar(select(JobRow).where(JobRow.message_id == row.id, JobRow.revision == row.revision)
                             .order_by(JobRow.created_at.desc()).limit(1))
     return {**payload, "id": str(row.id), "family_member_id": str(row.family_member_id),
+            "reply_to_card_id": str(row.reply_to_card_id) if row.reply_to_card_id else None,
+            "reply_to_message_id": str(row.reply_to_message_id) if row.reply_to_message_id else None,
             "revision": row.revision, "review_state": row.review_state,
             "current_job_id": str(current_job.id) if current_job else None,
             "dates": [{"id": str(d.id), **d.payload} for d in dates]}
@@ -184,7 +202,7 @@ def health():
 @app.get("/api/family")
 def families(owner=Depends(authenticated), db=Depends(db_session)):
     rows = db.scalars(select(Family).where(Family.owner_id == owner).order_by(Family.created_at)).all()
-    return {"items": [serialize_family(row) for row in rows], "next_cursor": None}
+    return {"items": [serialize_family(row, db) for row in rows], "next_cursor": None}
 
 
 @app.post("/api/family", status_code=201)
@@ -258,7 +276,7 @@ def get_message(message_id: uuid.UUID, owner=Depends(authenticated), db=Depends(
 @app.get("/api/family/{family_id}/messages")
 def get_messages(family_id: uuid.UUID, owner=Depends(authenticated), db=Depends(db_session)):
     owned(db, Family, family_id, owner)
-    rows = db.scalars(select(MessageRow).where(MessageRow.family_member_id == family_id, MessageRow.owner_id == owner)
+    rows = db.scalars(select(MessageRow).where(MessageRow.family_member_id == family_id, MessageRow.owner_id == owner, MessageRow.review_state != 'deleting')
                       .order_by(MessageRow.created_at.desc()).limit(20)).all()
     return {"items": [serialize_message(db, row) for row in rows], "next_cursor": None}
 
@@ -279,10 +297,14 @@ def edit_message(message_id: uuid.UUID, body: EditInput, owner=Depends(authentic
         validate_recording(body.recorded_at, body.recording_timezone)
         data.update(recorded_at=body.recorded_at.isoformat(), recording_timezone=body.recording_timezone)
     data["translated_asset_id"] = None
+    data.pop('extracted_topics', None)
     data.pop("approved_revision", None)
     message.payload = data; message.revision += 1; message.review_state = "processing"
+    db.execute(update(Card).where(Card.message_id == message.id).values(revoked_at=now()))
+    db.execute(delete(Topic).where(Topic.source_message_id == message.id))
     db.execute(delete(DateRow).where(DateRow.message_id == message.id))
-    response = enqueue(db, message, "outbound_review"); db.commit()
+    response = enqueue(db, message, "inbound_reply" if data.get('direction') == 'inbound' else "outbound_review",
+                       payload={'card_id': str(message.reply_to_card_id)} if message.reply_to_card_id else {}); db.commit()
     return response
 
 
@@ -305,6 +327,8 @@ def decide_date(message_id: uuid.UUID, date_id: uuid.UUID, body: DateInput, owne
 def approve_message(message_id: uuid.UUID, body: ApprovalInput, owner=Depends(authenticated), db=Depends(db_session),
                     idempotency_key: str | None = Header(default=None)):
     message = owned(db, MessageRow, message_id, owner, lock=True)
+    if message.payload.get('direction') == 'inbound':
+        raise AppError('INVALID_STATE', 'Replies are translated for reading; only outbound messages need audio approval.', 409)
     require_revision(message, body.revision)
     route = f"/api/messages/{message_id}/approve"
     previous, pending = replay(db, owner, route, idempotency_key, body.model_dump())
@@ -324,35 +348,66 @@ def approve_message(message_id: uuid.UUID, body: ApprovalInput, owner=Depends(au
 
 
 @app.get("/api/jobs/{job_id}")
-def get_job(job_id: uuid.UUID, owner=Depends(authenticated), db=Depends(db_session)):
-    row = owned(db, JobRow, job_id, owner)
-    return {"id": str(row.id), "message_id": str(row.message_id), "kind": row.kind, "state": row.state,
+def get_job(job_id: uuid.UUID, authorization: str | None = Header(default=None), x_card_token: str | None = Header(default=None), _access=Depends(require_access_headers), db=Depends(db_session)):
+    if authorization:
+        row = owned(db, JobRow, job_id, authenticated(authorization))
+    elif x_card_token:
+        from app.capabilities import valid_card
+        card, _ = valid_card(db, x_card_token)
+        row = db.get(JobRow, job_id)
+        if not row or row.kind != 'inbound_reply' or row.payload.get('card_id') != str(card.id):
+            raise AppError('NOT_FOUND', 'That job could not be found.', 404)
+    else:
+        authenticated(None)
+    return {"id": str(row.id), "message_id": str(row.message_id) if row.message_id else None, "kind": row.kind, "state": row.state,
             "stage": row.stage, "attempt": row.attempt, "error": row.error}
 
 
 @app.post("/api/jobs/{job_id}/retry", status_code=202)
-def retry_job(job_id: uuid.UUID, body: EmptyInput, owner=Depends(authenticated), db=Depends(db_session),
-              idempotency_key: str | None = Header(default=None)):
-    failed = owned(db, JobRow, job_id, owner)
+def retry_job(job_id: uuid.UUID, body: EmptyInput, authorization: str | None = Header(default=None), x_card_token: str | None = Header(default=None), _access=Depends(require_access_headers), db=Depends(db_session),
+                    idempotency_key: str | None = Header(default=None)):
+    if authorization:
+        owner = authenticated(authorization); actor = owner
+        failed = owned(db, JobRow, job_id, owner)
+    elif x_card_token:
+        from app.capabilities import valid_card
+        card, _ = valid_card(db, x_card_token)
+        failed = db.get(JobRow, job_id)
+        if not failed or failed.kind != 'inbound_reply' or failed.payload.get('card_id') != str(card.id):
+            raise AppError('NOT_FOUND', 'That job could not be found.', 404)
+        owner, actor = card.owner_id, card.id
+    else:
+        authenticated(None)
     route = f"/api/jobs/{job_id}/retry"
-    previous, pending = replay(db, owner, route, idempotency_key, {})
+    previous, pending = replay(db, actor, route, idempotency_key, {})
     if previous:
         return previous
-    message = owned(db, MessageRow, failed.message_id, owner, lock=True)
+    message = owned(db, MessageRow, failed.message_id, owner, lock=True, allow_deleting=failed.kind == 'delete_message')
     require_idle(db, message)
     if failed.state != "failed" or message.revision != failed.revision:
         raise AppError("INVALID_STATE", "Only a failed job for the current revision can be retried.", 409)
-    message.review_state = "generating_audio" if failed.kind == "outbound_audio" else "processing"
+    message.review_state = 'deleting' if failed.kind == 'delete_message' else "generating_audio" if failed.kind == "outbound_audio" else "processing"
     response = enqueue(db, message, failed.kind, payload=failed.payload, attempt=failed.attempt + 1)
     response["retry_of"] = str(failed.id)
-    save_replay(db, owner, route, pending, response); db.commit()
+    save_replay(db, actor, route, pending, response); db.commit()
     return response
 
 
 @app.get("/api/media/{asset_id}")
-def media(asset_id: uuid.UUID, owner=Depends(authenticated), db=Depends(db_session), range: str | None = Header(default=None)):
-    row = owned(db, Asset, asset_id, owner)
-    owned(db, MessageRow, row.message_id, owner)
+def media(asset_id: uuid.UUID, authorization: str | None = Header(default=None), x_card_token: str | None = Header(default=None), _access=Depends(require_access_headers), db=Depends(db_session), range: str | None = Header(default=None)):
+    if authorization:
+        owner = authenticated(authorization)
+        row = owned(db, Asset, asset_id, owner); owned(db, MessageRow, row.message_id, owner)
+    elif x_card_token:
+        from app.capabilities import valid_card
+        _, message = valid_card(db, x_card_token)
+        if str(asset_id) not in [message.payload['original_asset_id'], message.payload.get('translated_asset_id')]:
+            raise AppError('NOT_FOUND', 'That recording could not be found.', 404)
+        row = db.get(Asset, asset_id)
+        if not row or row.message_id != message.id:
+            raise AppError('NOT_FOUND', 'That recording could not be found.', 404)
+    else:
+        authenticated(None)
     data = storage.download(row.path)
     headers = {"Accept-Ranges": "bytes"}
     if range:
@@ -367,3 +422,7 @@ def media(asset_id: uuid.UUID, owner=Depends(authenticated), db=Depends(db_sessi
         headers["Content-Range"] = f"bytes {start}-{end}/{len(data)}"
         return Response(data[start:end + 1], status_code=206, headers=headers, media_type=row.content_type)
     return Response(data, headers=headers, media_type=row.content_type)
+
+
+from app.family_routes import router as family_router
+app.include_router(family_router)

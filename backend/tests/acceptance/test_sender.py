@@ -11,7 +11,7 @@ from supabase import create_client
 
 from app.audio import binary, run_audio
 from app.config import ROOT, load_settings
-from app.db import Asset, DateRow, Family, JobRow, MessageRow, Replay, session
+from app.db import Asset, Card, DateRow, Family, JobRow, MessageRow, Replay, session
 from app.main import app
 from app.worker import claim, process
 
@@ -49,6 +49,8 @@ def actors(services):
                 if paths:
                     services.storage.from_("family-audio").remove(paths)
                 message_ids = list(db.scalars(select(MessageRow.id).where(MessageRow.owner_id == owner)))
+                card_ids = list(db.scalars(select(Card.id).where(Card.owner_id == owner)))
+                db.execute(delete(Replay).where(Replay.owner_id.in_(card_ids)))
                 db.execute(delete(DateRow).where(DateRow.message_id.in_(message_ids)))
                 for model in [JobRow, Asset, MessageRow, Family, Replay]:
                     db.execute(delete(model).where(model.owner_id == owner))

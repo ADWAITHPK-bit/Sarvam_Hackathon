@@ -37,6 +37,8 @@ class MessageRow(Base):
     id: Mapped[uuid.UUID] = mapped_column(UUID, primary_key=True, default=uuid.uuid4)
     owner_id: Mapped[uuid.UUID] = mapped_column(UUID, index=True)
     family_member_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("family_members.id"))
+    reply_to_card_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("voice_cards.id", ondelete="CASCADE", use_alter=True), nullable=True)
+    reply_to_message_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("voice_messages.id", ondelete="CASCADE"), nullable=True)
     revision: Mapped[int] = mapped_column(Integer, default=1)
     review_state: Mapped[str] = mapped_column(String(24), default="processing")
     # Versioned text and recording metadata; original source is retained in the audit history.
@@ -65,7 +67,7 @@ class JobRow(Base):
     __tablename__ = "processing_jobs"
     id: Mapped[uuid.UUID] = mapped_column(UUID, primary_key=True, default=uuid.uuid4)
     owner_id: Mapped[uuid.UUID] = mapped_column(UUID, index=True)
-    message_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("voice_messages.id", ondelete="CASCADE"))
+    message_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("voice_messages.id", ondelete="SET NULL"), nullable=True)
     revision: Mapped[int] = mapped_column(Integer)
     kind: Mapped[str] = mapped_column(String(32))
     state: Mapped[str] = mapped_column(String(16), default="queued")
@@ -88,6 +90,33 @@ class Replay(Base):
     fingerprint: Mapped[str] = mapped_column(String(64))
     response: Mapped[dict] = mapped_column(JSONB)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class Card(Base):
+    __tablename__ = "voice_cards"
+    id: Mapped[uuid.UUID] = mapped_column(UUID, primary_key=True, default=uuid.uuid4)
+    owner_id: Mapped[uuid.UUID] = mapped_column(UUID, index=True)
+    message_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("voice_messages.id", ondelete="CASCADE"), index=True)
+    message_revision: Mapped[int] = mapped_column(Integer)
+    sender_name: Mapped[str] = mapped_column(String(80), default='आपका परिवार')
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class Topic(Base):
+    __tablename__ = "family_topics"
+    id: Mapped[uuid.UUID] = mapped_column(UUID, primary_key=True, default=uuid.uuid4)
+    owner_id: Mapped[uuid.UUID] = mapped_column(UUID, index=True)
+    family_member_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("family_members.id"), index=True)
+    source_message_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("voice_messages.id", ondelete="CASCADE"), index=True)
+    source_revision: Mapped[int] = mapped_column(Integer)
+    date_expression_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("date_expressions.id", ondelete="SET NULL"), nullable=True)
+    revision: Mapped[int] = mapped_column(Integer, default=1)
+    status: Mapped[str] = mapped_column(String(12), default="open")
+    payload: Mapped[dict] = mapped_column(JSONB)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
 
 @lru_cache

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { AudioFocus } from '@/components/AudioFocus';
 
 export const metadata: Metadata = {
   title: "BaatCheet · A little closer, one voice note at a time",
@@ -7,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body>{children}</body></html>;
+  return <html lang="en"><body><AudioFocus/>{children}</body></html>;
 }

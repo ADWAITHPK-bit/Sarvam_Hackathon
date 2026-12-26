@@ -7,9 +7,11 @@ import { api, audioUrl } from "@/lib/api";
 import { configured, supabase } from "@/lib/supabase";
 import type { DateExpression, FamilyMember, Job, Message } from "@/lib/types";
 import { useRecorder } from "@/hooks/useRecorder";
+import { FamilyTools } from "@/components/FamilyTools";
 
 function errorText(error: unknown) { return error instanceof Error ? error.message : "Something went wrong. Please try again."; }
 const stages: Record<string, string> = {
+  extract_topics: "Finding things to follow up", verify_quotes: "Checking topics against the original words",
   queued: "Your message is in the queue", normalize: "Preparing your recording", transcribe: "Listening to your words",
   translate: "Translating into Hindi", back_translate: "Translating it back for your review", extract_dates: "Finding dates to check",
   synthesize: "Giving your approved message a Hindi voice", complete: "Ready for you"
@@ -38,14 +40,15 @@ export default function Home() {
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyError, setHistoryError] = useState("");
   const [historyRefresh, setHistoryRefresh] = useState(0);
-  const [pendingNote, setPendingNote] = useState<Message | null>(null);
+  const [pendingNote, setPendingNote] = useState<Pick<Message, "id"> | null>(null);
   const retryKeys = useRef(new Map<string, string>());
   const player = useRef<HTMLAudioElement | null>(null);
   const jobFailures = useRef(0);
   const selected = families.find(f => f.id === familyId);
   const working = busy || Boolean(jobId) || recorder.state === "requesting";
   const dirty = Boolean(message && (transcript !== message.transcript || translation !== message.target_text));
-  const readyReview = message?.review_state === "needs_review";
+  const inbound = message?.direction === "inbound";
+  const readyReview = message?.review_state === "needs_review" && !inbound;
 
   function keyFor(value: string) {
     if (!retryKeys.current.has(value)) retryKeys.current.set(value, crypto.randomUUID());
@@ -166,7 +169,7 @@ export default function Home() {
     });
   }
   function newRecording() { recorder.reset(); setMessage(null); setJob(null); setReviewed(false); setError(""); setConsent(false); }
-  async function openSavedNote(item: Message) {
+  async function openSavedNote(item: Pick<Message, "id">) {
     setPendingNote(null);
     await act(async () => {
       const current = await api<Message>(`/api/messages/${item.id}`);
@@ -177,13 +180,21 @@ export default function Home() {
     });
   }
 
+  function requestOpenNote(item: Pick<Message, "id">) {
+    if (dirty || (!message && recorder.recording)) setPendingNote(item);
+    else void openSavedNote(item);
+  }
+  const afterDeletion = useCallback(() => {
+    recorder.reset(); setMessage(null); setJob(null); setJobId(null); setReviewed(false); setConsent(false); setHistoryRefresh(v => v + 1);
+  }, [recorder.reset]);
+
   return <div className="app-shell">
     <aside className="sidebar">
       <a className="brand" href="/" aria-label="BaatCheet home"><span className="brand-icon"><Flower2 size={25}/></span><span>BaatCheet<span className="brand-dot">.</span></span></a>
       <div className="sidebar-content"><p className="eyebrow">A LITTLE CLOSER, EVERY DAY</p>
         <button className="nav-item active" onClick={() => document.getElementById("compose")?.scrollIntoView({ behavior: "smooth" })}><Mic size={19}/> A little update <span className="nav-pill">NEW</span></button>
         <div className="nav-divider"/><div className="section-label"><span>YOUR PEOPLE</span><button className="icon-button" aria-label="Add a family member" onClick={() => session ? setFamilyDialog(true) : setAuthDialog(true)}><Plus size={17}/></button></div>
-        {families.length ? families.map((family, i) => <button className={`person ${family.id === familyId ? "selected" : ""}`} key={family.id} disabled={working || recorder.state === "recording" || Boolean(message)} onClick={() => { setFamilyId(family.id); setHistory([]); }}><span className={`avatar avatar-${i % 3}`}>{family.name.slice(0, 1).toUpperCase()}</span><span><strong>{family.name}</strong><small>Hindi · हिंदी</small></span>{family.id === familyId && <span className="person-dot"/>}</button>) : <div className="people-empty"><span className="people-outline"><Heart size={18}/></span><p>A familiar voice starts<br/>with someone you love.</p><button onClick={() => session ? setFamilyDialog(true) : setAuthDialog(true)}>Add your first person <Plus size={14}/></button></div>}
+        {families.length ? families.map((family, i) => <button className={`person ${family.id === familyId ? "selected" : ""}`} key={family.id} disabled={working || recorder.state === "recording" || Boolean(message)} onClick={() => { setFamilyId(family.id); setHistory([]); }}><span className={`avatar avatar-${i % 3}`}>{family.name.slice(0, 1).toUpperCase()}</span><span><strong>{family.name}</strong><small>Hindi · हिंदी{family.open_topic_count ? ` · ${family.open_topic_count} open` : ""}</small></span>{family.id === familyId && <span className="person-dot"/>}</button>) : <div className="people-empty"><span className="people-outline"><Heart size={18}/></span><p>A familiar voice starts<br/>with someone you love.</p><button onClick={() => session ? setFamilyDialog(true) : setAuthDialog(true)}>Add your first person <Plus size={14}/></button></div>}
       </div>
       <div className="sidebar-note"><span className="tiny-flower">✳</span><p>It doesn’t have to be<br/>a big update.<br/><strong>Just a little of you.</strong></p><span className="note-line"/></div>
       <div className="sidebar-bottom"><ShieldCheck size={16}/><span>Made for your family.</span></div>
@@ -213,20 +224,20 @@ export default function Home() {
             <div className="panel-footer"><span><ShieldCheck size={14}/> Review before anything is shared.</span><button className="primary-button" disabled={!recorder.recording || !familyId || !consent || working} onClick={() => void submitRecording()}>{busy ? <LoaderCircle className="spin" size={16}/> : null} Translate & review <ArrowRight size={16}/></button></div>
           </section>}
 
-          {jobId && <section className="processing-card" role="status" aria-live="polite"><LoaderCircle className="spin" size={23}/><div><strong>{stages[job?.stage || "queued"] || "Preparing your message"}</strong><p>Your original recording is safe. This can take a moment.</p></div></section>}
+          {jobId && <section className="processing-card" role="status" aria-live="polite"><LoaderCircle className="spin" size={23}/><div><strong>{(inbound && job?.stage === "translate" ? "Translating the reply into English" : stages[job?.stage || "queued"]) || "Preparing your message"}</strong><p>Your original recording is safe. This can take a moment.</p></div></section>}
 
-          {message && <section id="message-review" tabIndex={-1} className="panel review-panel"><div className="panel-heading"><div><p className="eyebrow">MAKE SURE IT SOUNDS LIKE YOU</p><h2>{message.review_state === "ready" ? "Ready for a little connection." : "Your words, across languages."}</h2></div><span className="revision-badge">Version {message.revision}</span></div>
+          {message && <section id="message-review" tabIndex={-1} className="panel review-panel"><div className="panel-heading"><div><p className="eyebrow">{inbound ? "A VOICE FROM HOME" : "MAKE SURE IT SOUNDS LIKE YOU"}</p><h2>{inbound ? `Reply from ${selected?.name || "your family"}` : message.review_state === "ready" ? "Ready for a little connection." : "Your words, across languages."}</h2></div><span className="revision-badge">Version {message.revision}</span></div>
             {message.is_seed && <div className="sample-label">Sample data · not a real family message</div>}
-            <p className="review-intro">For <strong>{selected?.name}</strong> · Check the English back-translation even if you don’t read Hindi. AI can miss context.</p>
-            {original && <div className="original-audio"><span><Mic size={15}/> Your original voice</span><audio controls src={original} aria-label="Original message audio"/></div>}
-            <div className="translation-grid"><div className="text-pane"><label htmlFor="transcript">WHAT YOU SAID <span>Original transcript</span></label><textarea id="transcript" maxLength={1000} value={transcript} disabled={working} onChange={e => { setTranscript(e.target.value); setReviewed(false); }}/><button className="text-button" disabled={working || !transcript.trim() || transcript === message.transcript} onClick={() => void saveEdit("transcript")}>Save & translate again <RefreshCw size={13}/></button></div><div className="text-pane hindi-pane"><label htmlFor="translation">WHAT THEY’LL HEAR <span>Hindi · AI-generated</span></label><textarea id="translation" lang="hi" maxLength={1000} value={translation} disabled={working} onChange={e => { setTranslation(e.target.value); setReviewed(false); }}/><button className="text-button" disabled={working || !translation.trim() || translation === message.target_text || transcript !== message.transcript} onClick={() => void saveEdit("target_text")}>Save & check in English <RefreshCw size={13}/></button></div></div>
-            <div className={`back-translation ${dirty ? "stale" : ""}`}><span className="back-icon"><ArrowDown size={18}/></span><div><p className="eyebrow">BACK IN ENGLISH · AI-GENERATED</p><p>{dirty ? "Save your changes to get a fresh back-translation. The previous version is no longer ready for approval." : message.back_translation || "Your back-translation will appear after processing."}</p></div></div>
+            <p className="review-intro">{inbound ? "From" : "For"} <strong>{selected?.name}</strong> · {inbound ? "Their Hindi reply is translated into English below. Check the original audio when meaning is unclear." : "Check the English back-translation even if you don’t read Hindi. AI can miss context."}</p>
+            {original && <div className="original-audio"><span><Mic size={15}/> {inbound ? "Their original voice" : "Your original voice"}</span><audio controls src={original} aria-label="Original message audio"/></div>}
+            <div className="translation-grid"><div className="text-pane"><label htmlFor="transcript">{inbound ? "THEIR ORIGINAL WORDS" : "WHAT YOU SAID"} <span>{inbound ? "Hindi transcript" : "Original transcript"}</span></label><textarea id="transcript" lang={inbound ? "hi" : "en"} maxLength={1000} value={transcript} disabled={working} onChange={e => { setTranscript(e.target.value); setReviewed(false); }}/><button className="text-button" disabled={working || !transcript.trim() || transcript === message.transcript} onClick={() => void saveEdit("transcript")}>Save & translate again <RefreshCw size={13}/></button></div><div className="text-pane hindi-pane"><label htmlFor="translation">{inbound ? "IN ENGLISH FOR YOU" : "WHAT THEY’LL HEAR"} <span>{inbound ? "English · AI-generated" : "Hindi · AI-generated"}</span></label><textarea id="translation" lang={inbound ? "en" : "hi"} maxLength={1000} value={translation} disabled={working} onChange={e => { setTranslation(e.target.value); setReviewed(false); }}/><button className="text-button" disabled={working || !translation.trim() || translation === message.target_text || transcript !== message.transcript} onClick={() => void saveEdit("target_text")}>{inbound ? "Save & check in Hindi" : "Save & check in English"} <RefreshCw size={13}/></button></div></div>
+            <div className={`back-translation ${dirty ? "stale" : ""}`}><span className="back-icon"><ArrowDown size={18}/></span><div><p className="eyebrow">{inbound ? "BACK IN HINDI · AI-GENERATED" : "BACK IN ENGLISH · AI-GENERATED"}</p><p>{dirty ? (inbound ? "Save your changes to refresh the translation and source-linked topics." : "Save your changes to get a fresh back-translation. The previous version is no longer ready for approval.") : message.back_translation || "Your back-translation will appear after processing."}</p></div></div>
             <RecordingReference key={`${message.id}:${message.revision}`} message={message} disabled={working || dirty} onSave={async (recordedAt, timezone) => {
               await act(async () => { const result = await api<{job_id: string}>(`/api/messages/${message.id}`, { method: "PATCH", body: JSON.stringify({ revision: message.revision, recorded_at: recordedAt, recording_timezone: timezone }) }); setReviewed(false); setJob(null); setJobId(result.job_id); });
             }}/>
-            {message.dates.length > 0 && <div className="date-review"><h3><Clock3 size={17}/> A quick check on dates</h3><p>“Kal” can mean yesterday or tomorrow. Weekdays and dates without a year also need your decision.</p>{message.dates.map(date => <DateDecision key={`${message.revision}:${date.id}`} date={date} disabled={working || dirty || !readyReview} onDecide={value => void decideDate(date, value)}/>)}</div>}
+            {message.dates.length > 0 && <div className="date-review"><h3><Clock3 size={17}/> A quick check on dates</h3><p>“Kal” can mean yesterday or tomorrow. Weekdays and dates without a year also need your decision.</p>{message.dates.map(date => <DateDecision key={`${message.revision}:${date.id}`} date={date} disabled={working || dirty || message.review_state !== "needs_review"} onDecide={value => void decideDate(date, value)}/>)}</div>}
             {readyReview && <label className="review-confirm"><input type="checkbox" checked={reviewed} disabled={working || dirty} onChange={e => setReviewed(e.target.checked)}/><span>I’ve checked the back-translation, names, numbers and dates. This is what I mean to say.</span></label>}
-            {message.review_state === "ready" && <div className="ready-audio"><div><CheckCheck size={21}/><strong>Approved Hindi audio</strong><span>AI-generated voice · version {message.revision}</span></div>{playback ? <audio ref={player} controls src={playback} aria-label="Approved Hindi message"/> : <p>Loading your approved audio…</p>}<p>Voice-card sharing is the next build phase. Your message is saved privately.</p></div>}
+            {message.review_state === "ready" && <div className="ready-audio"><div><CheckCheck size={21}/><strong>Approved Hindi audio</strong><span>AI-generated voice · version {message.revision}</span></div>{playback ? <audio ref={player} controls src={playback} aria-label="Approved Hindi message"/> : <p>Loading your approved audio…</p>}<p>Your approved message is saved privately. Create a private voice-card link below to share it.</p></div>}
             <div className="panel-footer"><button className="text-button" disabled={working} onClick={newRecording}><ArrowLeft size={14}/> New voice note</button>{readyReview && <button className="primary-button" disabled={working || dirty || !reviewed || message.dates.some(d => d.status === "pending")} onClick={() => void approve()}><Volume2 size={16}/> Approve & create Hindi audio</button>}{message.review_state === "ready" && <span className="saved-label"><Check size={15}/> Saved to your family space</span>}</div>
           </section>}
 
@@ -239,8 +250,9 @@ export default function Home() {
           {session && familyId && <SavedNotes items={history} familyName={selected?.name || "your family"} activeId={message?.id}
             loading={historyLoading} error={historyError} disabled={working || recorder.state === "recording"}
             onRefresh={() => setHistoryRefresh(value => value + 1)}
-            onOpen={item => { if (dirty || (!message && recorder.recording)) setPendingNote(item); else void openSavedNote(item); }}/>
+            onOpen={requestOpenNote}/>
           }
+          {session && selected && <FamilyTools key={selected.id} family={selected} message={message} refresh={historyRefresh} disabled={working || recorder.state === "recording"} onSource={id => requestOpenNote({ id })} onDeleted={afterDeletion} onFamily={() => void loadFamilies()} onRefresh={() => setHistoryRefresh(v => v + 1)}/>}
         </div><aside className="context-column"><section className="gentle-card"><span className="flower-badge"><Flower2 size={26}/></span><p className="eyebrow">NO PERFECT WORDS NEEDED</p><h3>“Had lunch yet?”<br/>is a lovely place<br/>to start.</h3><p>A tiny update. A familiar voice.<br/>Sometimes, that’s everything.</p><div className="small-rule"/><span className="handwritten">Say a little. Mean a lot.</span></section><section className="how-card"><p className="eyebrow">A SMALL NOTE ON TRANSLATION</p><h3>Your voice, still at the heart.</h3><p>They’ll hear your original recording alongside a clearly labelled Hindi voice. You check the meaning before the translated audio is made.</p><span><Headphones size={16}/> Familiar first. Translated second.</span></section>
         </aside></div>
         <footer className="workspace-footer"><span>Little notes. Lasting connections.</span><span>Made with care, powered by Sarvam AI <span className="footer-flower">✳</span></span></footer>
@@ -272,7 +284,7 @@ function SavedNotes({ items, familyName, activeId, loading, error, disabled, onR
       : <><div className="saved-notes-list">{items.slice(0, expanded ? items.length : 4).map(item => <button className={`saved-note ${activeId === item.id ? "is-current" : ""}`} key={item.id} aria-current={activeId === item.id ? "true" : undefined} disabled={disabled || item.review_state === "deleting"} onClick={() => onOpen(item)}>
         <span className="saved-note-meta"><time dateTime={item.recorded_at}>{new Date(item.recorded_at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}</time><span className={`saved-note-status ${item.review_state === "ready" ? "is-ready" : ""}`}>{labels[item.review_state]}</span></span>
         <strong>{item.transcript?.trim() || "Voice note awaiting transcript"}</strong>
-        <span className="saved-note-detail"><span>{item.is_seed ? "Sample data · " : ""}English / Hindi · Version {item.revision}</span><span>{activeId === item.id ? "Open now" : "Open note"}<ArrowRight size={14}/></span></span>
+        <span className="saved-note-detail"><span>{item.is_seed ? "Sample data · " : ""}{item.direction === "inbound" ? "Reply · Hindi → English" : "English / Hindi"} · Version {item.revision}</span><span>{activeId === item.id ? "Open now" : "Open note"}<ArrowRight size={14}/></span></span>
       </button>)}</div>{items.length > 4 && <button className="secondary-button saved-notes-more" onClick={() => setExpanded(value => !value)}>{expanded ? "Show fewer notes" : `Show all ${items.length} notes`}</button>}<p className="saved-notes-limit">Your most recent notes, up to 20 per family member.</p></>}
   </section>;
 }
@@ -303,8 +315,9 @@ function AuthDialog({ onClose }: { onClose: () => void }) {
 
 function FamilyDialog({ onClose, onCreate }: { onClose: () => void; onCreate: (value: Record<string, string | null>) => Promise<void> }) {
   const [name, setName] = useState(""); const [relation, setRelation] = useState("grandmother"); const [address, setAddress] = useState("");
+  const [phone, setPhone] = useState("");
   const [busy, setBusy] = useState(false); const [error, setError] = useState("");
-  return <Modal title="Who’s on your mind?" onClose={onClose}><form onSubmit={async e => { e.preventDefault(); setBusy(true); setError(""); try { await onCreate({ name, relationship: relation, form_of_address: address, native_language: "hi-IN", phone_number: null }); } catch (e) { setError(errorText(e)); } finally { setBusy(false); } }}><p>Add someone you’d love to hear from. Hindi is available in this build.</p><label className="field-label">Their name<input required maxLength={80} value={name} placeholder="e.g. Dadi" onChange={e => setName(e.target.value)}/></label><label className="field-label">Relationship<select value={relation} onChange={e => setRelation(e.target.value)}><option value="grandmother">Grandmother</option><option value="grandfather">Grandfather</option><option value="mother">Mother</option><option value="father">Father</option><option value="sibling">Sibling</option><option value="other">Someone special</option></select></label><label className="field-label">What you call them<input required maxLength={80} value={address} placeholder="e.g. Dadi ji" onChange={e => setAddress(e.target.value)}/></label>{error && <p className="field-error" role="alert">{error}</p>}<button className="primary-button" disabled={busy}>{busy ? <LoaderCircle className="spin" size={16}/> : <Plus size={16}/>} Add to my people</button></form></Modal>;
+  return <Modal title="Who’s on your mind?" onClose={onClose}><form onSubmit={async e => { e.preventDefault(); setBusy(true); setError(""); try { await onCreate({ name, relationship: relation, form_of_address: address, native_language: "hi-IN", phone_number: phone.trim() || null }); } catch (e) { setError(errorText(e)); } finally { setBusy(false); } }}><p>Add someone you’d love to hear from. Hindi is available in this build.</p><label className="field-label">Their name<input required maxLength={80} value={name} placeholder="e.g. Dadi" onChange={e => setName(e.target.value)}/></label><label className="field-label">Relationship<select value={relation} onChange={e => setRelation(e.target.value)}><option value="grandmother">Grandmother</option><option value="grandfather">Grandfather</option><option value="mother">Mother</option><option value="father">Father</option><option value="sibling">Sibling</option><option value="other">Someone special</option></select></label><label className="field-label">What you call them<input required maxLength={80} value={address} placeholder="e.g. Dadi ji" onChange={e => setAddress(e.target.value)}/></label><label className="field-label">Phone number (optional)<input type="tel" maxLength={30} value={phone} onChange={e => setPhone(e.target.value)}/></label>{error && <p className="field-error" role="alert">{error}</p>}<button className="primary-button" disabled={busy}>{busy ? <LoaderCircle className="spin" size={16}/> : <Plus size={16}/>} Add to my people</button></form></Modal>;
 }
 
 function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {

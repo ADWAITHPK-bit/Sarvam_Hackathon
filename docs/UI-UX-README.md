@@ -2,9 +2,9 @@
 
 This document explains the interface that is currently implemented in the runnable Next.js application under `frontend/`. It describes the actual sections, controls, layouts, and state changes in the source code, rather than the product vision or proposed features.
 
-The implemented journey is **sign in → add/select a family member → record → translate → review → approve → listen**. It is a sender workspace with real service integration, not a simulated chat application.
+The implemented journey is **sign in → add/select family → record → review → approve → share → recipient listens/replies → sender reviews the reply and follows up**. It uses real service integration, not simulated recordings or translations. See [family-loop implementation and verification](family-loop.md) for backend and recipient details.
 
-The separately saved HTML prototype at `reference/baatcheet-prototype.html` is a local reference artifact. Its chat screens, layout toggle, recipient card, and other interactions are not automatically part of the Next.js app. This README keeps that distinction explicit.
+The separately saved HTML prototype at `reference/baatcheet-prototype.html` is a local reference artifact. Its particular chat layout and presentation toggle are not integrated into the Next.js app. The app now has its own implemented recipient card, sharing, replies and Family Thread. This README keeps that distinction explicit.
 
 ## 1. Overall page structure
 
@@ -72,7 +72,7 @@ The empty state says “A familiar voice starts with someone you love” and pro
 
 The bottom of the sidebar contains decorative copy, “It doesn’t have to be a big update. Just a little of you.”, and a shield with “Made for your family.” These are informational, not additional navigation.
 
-The sidebar does not currently show relationship details, last-note previews, or open-topic counts.
+The sidebar also shows the open-topic count when it is nonzero. Relationship details and last-note previews are not currently shown there.
 
 ## 4. Top bar — context and account access
 
@@ -127,10 +127,11 @@ The dialog title is **Who’s on your mind?** It contains:
 | Their name | Required; maximum 80 characters; example “Dadi” |
 | Relationship | Grandmother, Grandfather, Mother, Father, Sibling, or Someone special |
 | What you call them | Required; maximum 80 characters; example “Dadi ji” |
+| Phone number | Optional; saved for the call-preparation dialer link |
 
 **Add to my people** saves the member through the API. On success, the family list reloads, the new member becomes selected, and the dialog closes.
 
-Hindi is fixed in this build. There is no language-picker or phone-number field in this form: the submitted language is `hi-IN` and the phone number is `null`.
+Hindi is fixed in this build: there is no target-language picker. The optional phone field is saved with the member and can also be updated in call preparation.
 
 The dialog has a close button and supports Escape and backdrop dismissal. Errors remain inside the form.
 
@@ -268,7 +269,7 @@ Approval starts speech generation. Once ready:
 - The audio is labeled **AI-generated voice · version N**.
 - A native audio player appears once the audio has loaded.
 - The footer says **Saved to your family space**.
-- The panel explicitly says that voice-card sharing is the next build phase and the message is saved privately.
+- The panel points to the private voice-card sharing section below. It becomes available for approved outbound audio.
 
 **New voice note** clears the active message, recorder, review confirmation, processing display, errors, and consent. It returns to recording; it does not delete the saved note.
 
@@ -333,25 +334,47 @@ The mobile app remains a vertically scrolling sender workspace. It does not beco
 - Reduced-motion preferences disable animations and smooth scrolling.
 - Disabled controls visually indicate their unavailable state.
 
-The code provides these mechanisms, but many supporting labels are styled at 7–10px. The implementation alone does not establish older-adult usability or complete accessibility conformance. Audio uses browser-native controls, whose appearance can vary by browser. There is no global one-player-at-a-time playback coordinator in this frontend.
+The code provides these mechanisms, but many supporting labels are styled at 7–10px. The implementation alone does not establish older-adult usability or complete accessibility conformance. Audio uses browser-native controls, whose appearance can vary by browser. A global audio-focus component pauses other audio elements when a player starts, so original, translated and source players do not compete.
 
-## 20. What is not implemented in the runnable UI
+## 20. Sharing, recipient, replies, Family Thread and privacy
 
-| Feature | Current position |
+These features are now implemented as functional sections and a separate recipient route. The visual design remains open to refinement.
+
+### Share this voice note
+
+Below an approved outbound note, the sender enters their display name and chooses **Create private link**. The section provides a selectable link field, Copy link, Share, **Preview recipient card**, active/expired/revoked metadata and Revoke link. Links expire after seven days. Old tokens cannot be recovered after a reload; a new private link can be created. Failed creation retries retain their retry key so the server can rotate a lost-response link safely.
+
+### Hindi recipient page
+
+`/card` has no login or layout toggle. A large **सुनें** button starts spoken guidance, the original voice and the clearly announced Hindi AI translation. Pause/resume and individual audio choices are available. After listening, the recipient consents to processing and uses **जवाब दें → रोकें → भेजें**, with listening back and **फिर से रिकॉर्ड करें** available.
+
+The page handles microphone errors, network errors, processing retry and unavailable/revoked/expired links. Full-link browser/copy controls remain available. The token is held in session storage for same-tab reloads, with a visible fallback if storage is blocked. Exit/unavailability clears accessible token state. Recorded replies stay in memory until submission; an unsent-recording unload warning is provided.
+
+### Replies in the sender workspace
+
+A submitted Hindi reply appears in saved notes as **Reply · Hindi → English**. Opening it shows the Hindi transcript, English translation, Hindi back-translation and original audio. Labels change to identify the family member's words. The sender may correct text, review recording reference time and decide dates. There is no outbound audio-approval action for an inbound reply.
+
+### Family Thread
+
+A main-column section shows the selected member's topics and open count. Each article displays a suggested question, original Hindi quote, AI-labeled English quote translation, date status, recording date and source audio. **Open source / dates** opens the underlying message. Actions are Edit, Followed up, Keep open, Dismiss and Reopen. Editing changes only title/question; original source quotes and translations remain read-only. Refresh also checks the saved-note list for replies.
+
+### Before calling
+
+A native dialog lists open questions and unconfirmed/undated status. It lets the sender save an optional phone number, then use a Call link to open the device dialer. It does not automatically place a call or close topics. After calling, the sender decides which topics were followed up.
+
+### Message privacy
+
+**Delete message → Confirm deletion** blocks access immediately and clears the opened review. A background job removes its cards, related replies, topics and stored audio. Deletion progress is visible. Failed cleanup offers Retry cleanup and can be recovered after reloading the family workspace. Already-downloaded audio cannot be recalled by these controls.
+
+### Remaining presentation/product limits
+
+| Feature | Current boundary |
 | --- | --- |
-| Green chat-style conversation with sent/received voice bubbles | Not in the Next.js UI |
-| Mobile/Desktop presentation toggle | Not implemented |
-| Multiple target languages | Family setup and translation UI are Hindi-only |
-| Phone-number entry | Not exposed by the family form |
-| Share screen, copy link, share sheet, revoke | Not implemented in the sender UI |
-| `/card` recipient page and reply flow | No corresponding Next.js page in the current source tree |
-| Family Thread, topic editing/closure/reopening | Not implemented in the frontend |
-| Before-call screen or Call button | Not implemented |
-| Demo scenario menu and simulated microphone | Not implemented; capture is real |
-| Three-column review | Two editable panes plus a separate back-translation block |
-| Persistent global Sample data label | Only shown for a seed message in review |
-
-Some of these are represented in the saved HTML reference and described in the project's broader plans. That does not make them available in the runnable frontend. Hindi prompt audio assets also exist under `frontend/public/prompts/hi/`, but the current page does not connect them to a recipient journey.
+| Chat-style conversation bubbles / three-column desktop chat | The app remains a responsive recording/review workspace |
+| Mobile/Desktop preview toggle | Not implemented; actual responsive breakpoints apply |
+| Multiple target languages | Hindi only; inbound Hindi replies translate into English |
+| Older message pagination | The existing list returns the latest 20 notes |
+| Public deployment and human usability/language evaluation | Separate remaining work |
 
 ## 21. Source map and verification scope
 
@@ -364,7 +387,11 @@ Some of these are represented in the saved HTML reference and described in the p
 | [types.ts](../frontend/src/lib/types.ts) | Family, message, date, and job state definitions |
 | [api.ts](../frontend/src/lib/api.ts) | Authenticated requests, upload errors, private audio retrieval |
 | [supabase.ts](../frontend/src/lib/supabase.ts) | Frontend auth client and configuration detection |
+| [FamilyTools.tsx](../frontend/src/components/FamilyTools.tsx) | Sharing, topics, calling preparation and deletion status |
+| [card/page.tsx](../frontend/src/app/card/page.tsx) | Hindi no-login recipient playback/record/reply journey |
+| [card-api.ts](../frontend/src/lib/card-api.ts) | Narrow card-token API and audio requests |
+| [AudioFocus.tsx](../frontend/src/components/AudioFocus.tsx) | One active audio element at a time |
 | [interface.spec.ts](../frontend/tests/interface.spec.ts) | Signed-out interface, protected recording, dialog Escape, mobile overflow checks |
 | [sender.spec.ts](../frontend/tests/sender.spec.ts) | Configured real-service sender test using synthetic test audio/accounts |
 
-This README describes the current source, including the mobile saved-notes improvement. For the original recording/review run evidence, see [phase-two results](verification/phase2-results.md); for running the app, see [sender setup](sender-setup.md). See the [26 December submission evidence](submission-2026-12-26.md) for the passing mobile saved-note checks and screenshots.
+This README describes the current source, including the mobile saved-notes improvement. For the original recording/review run evidence, see [phase-two results](verification/phase2-results.md); for running the app, see [sender setup](sender-setup.md). See the [mobile saved-note evidence](submission-2026-12-26.md) and [family-loop evidence](family-loop.md) for implementation-specific test results and current limitations.

@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, chromium } from "@playwright/test";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { existsSync, mkdirSync } from "node:fs";
 import path from "node:path";
@@ -6,16 +6,18 @@ import path from "node:path";
 for (const file of ["../.env", ".env.local"]) {
   if (existsSync(file)) process.loadEnvFile(file);
 }
+// Suppress automatic DOM error snapshots, which could include private link hrefs.
+process.env.PLAYWRIGHT_NO_COPY_PROMPT = "1";
 const sample = path.resolve("../.local/phase1/english.wav");
 test.use({
   trace: "off", // Never capture real auth tokens or message content in a trace archive.
   launchOptions: { args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", `--use-file-for-fake-audio-capture=${sample}`] }
 });
 
-test("real sender flow and mobile saved notes: reopen, protect edits and play approved audio", async ({ page, context }) => {
-  test.setTimeout(360_000);
+test("real family loop: sender review, saved notes, Hindi reply, topics and deletion", async ({ page, context }) => {
+  test.setTimeout(720_000);
   page.setDefaultTimeout(30_000);
-  const evidence = path.resolve("../docs/verification/mobile-saved-notes");
+  const evidence = path.resolve("../docs/verification/family-loop");
   mkdirSync(evidence, { recursive: true });
   await page.setViewportSize({ width: 390, height: 844 });
   if (process.env.BAATCHEET_TEST_DIAGNOSTICS === "1") {
@@ -52,6 +54,7 @@ test("real sender flow and mobile saved notes: reopen, protect edits and play ap
     await context.grantPermissions(["microphone"]);
     await page.goto("/");
     await expect(page.getByRole("button", { name: "Sign out", exact: true })).toBeVisible();
+    await page.screenshot({ path: path.join(evidence, "sender-after-sign-in.png"), fullPage: true });
     await page.getByRole("button", { name: "Someone you love", exact: true }).click();
     const dialog = page.getByRole("dialog");
     await dialog.getByLabel("Their name").fill("Sample grandmother");
@@ -168,6 +171,120 @@ test("real sender flow and mobile saved notes: reopen, protect edits and play ap
     await savedNotes.getByRole("button", { name: "Try again", exact: true }).click();
     await expect(savedNote).toBeVisible();
     await expect(savedNote).toHaveAttribute("aria-current", "true");
+
+    // Complete the family loop through the real no-login Hindi card.
+    const familyEvidence = path.resolve("../docs/verification/family-loop");
+    mkdirSync(familyEvidence, { recursive: true });
+    await page.getByLabel("Your name on the card").fill("Sample grandchild");
+    await page.getByRole("button", { name: "Create private link", exact: true }).click();
+    const privateLinkInput = page.getByLabel("Private link", { exact: true });
+    await expect(privateLinkInput).toBeVisible({ timeout: 60_000 });
+    const privateLink = await privateLinkInput.inputValue();
+    expect(privateLink.includes('/card#')).toBe(true);
+    const recipientBrowser = await chromium.launch({ args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", `--use-file-for-fake-audio-capture=${path.resolve('../.local/phase1/hindi.wav')}`] });
+    try {
+      const recipientContext = await recipientBrowser.newContext({ viewport: { width: 390, height: 844 }, permissions: ['microphone'] });
+      const recipient = await recipientContext.newPage();
+      if (process.env.BAATCHEET_TEST_DIAGNOSTICS === '1') recipient.on('response', response => {
+        const endpoint = new URL(response.url()).pathname;
+        if (endpoint.startsWith('/api/')) console.log('Recipient API', response.status(), endpoint);
+      });
+      // Navigate without logging a raw capability in a failed goto/trace.
+      await recipient.goto(`${new URL(privateLink).origin}/card`);
+      await recipient.evaluate(capability => { location.hash = capability; }, privateLink.split('#')[1]);
+      await expect(recipient.getByRole('button', { name: 'सुनें', exact: true })).toBeVisible({ timeout: 60_000 });
+      await expect(recipient).toHaveURL(/\/card$/);
+      expect(await recipient.evaluate(() => Boolean(sessionStorage.getItem('baatcheet.cardToken')) && !Object.keys(localStorage).some(k => k.startsWith('baatcheet.card')))).toBe(true);
+      await recipient.reload();
+      await expect(recipient.getByRole('button', { name: 'सुनें', exact: true })).toBeVisible({ timeout: 60_000 });
+      await recipient.screenshot({ path: path.join(familyEvidence, 'recipient-ready.png'), fullPage: true });
+      const blockedStorage = await recipientContext.newPage();
+      await blockedStorage.addInitScript(() => {
+        const original = Storage.prototype.setItem;
+        Storage.prototype.setItem = function(key, value) { if (key === 'baatcheet.cardToken') throw new DOMException('Injected storage denial', 'SecurityError'); original.call(this, key, value); };
+      });
+      await blockedStorage.goto(`${new URL(privateLink).origin}/card`);
+      await blockedStorage.evaluate(capability => { location.hash = capability; }, privateLink.split('#')[1]);
+      await expect(blockedStorage.getByRole('button', { name: 'सुनें', exact: true })).toBeVisible({ timeout: 60_000 });
+      expect(await blockedStorage.evaluate(() => location.hash.length > 1)).toBe(true);
+      await expect(blockedStorage.getByText('इस ब्राउज़र में लिंक सहेजा नहीं जा सकता।', { exact: false })).toBeVisible();
+      await blockedStorage.close();
+      await recipient.getByRole('button', { name: 'सुनें', exact: true }).click();
+      await expect(recipient.getByRole('button', { name: 'जवाब दें', exact: true })).toBeVisible({ timeout: 90_000 });
+      await recipient.getByRole('checkbox').check();
+      // Explicit permission-error injection tests the denied-microphone UI.
+      // The actual reply below still uses real MediaRecorder and the Hindi fixture.
+      await recipient.evaluate(() => {
+        const media = navigator.mediaDevices; const original = media.getUserMedia.bind(media);
+        Object.defineProperty(window, '__restoreBaatCheetMic', { configurable: true, value: () => { media.getUserMedia = original; } });
+        media.getUserMedia = async () => { throw new DOMException('Injected microphone denial', 'NotAllowedError'); };
+      });
+      await recipient.getByRole('button', { name: 'जवाब दें', exact: true }).click();
+      await expect(recipient.locator('.recipient-card').getByRole('alert')).toContainText('माइक्रोफ़ोन की अनुमति', { timeout: 30_000 });
+      await recipient.getByRole('button', { name: 'वापस / दोबारा कोशिश', exact: true }).click();
+      await recipient.evaluate(() => {
+        const scope = window as unknown as { __restoreBaatCheetMic?: () => void };
+        scope.__restoreBaatCheetMic?.(); delete scope.__restoreBaatCheetMic;
+      });
+      await recipient.getByRole('button', { name: 'जवाब दें', exact: true }).click();
+      await expect(recipient.getByRole('timer')).toContainText('8 / 30', { timeout: 30_000 });
+      await recipient.getByRole('button', { name: 'रोकें', exact: true }).click();
+      await expect(recipient.getByRole('button', { name: 'भेजें', exact: true })).toBeVisible();
+      await recipient.screenshot({ path: path.join(familyEvidence, 'recipient-reply-review.png'), fullPage: true });
+      await recipient.getByRole('button', { name: 'भेजें', exact: true }).click();
+      await expect(recipient.getByRole('heading', { name: 'जवाब भेज दिया।', exact: true })).toBeVisible({ timeout: 60_000 });
+      await expect.poll(async () => {
+        await savedNotes.getByRole('button', { name: 'Refresh saved notes' }).click();
+        return page.locator('.topic-card').count();
+      }, { timeout: 180_000, intervals: [5000] }).toBeGreaterThan(0);
+      await savedNotes.getByRole('button', { name: 'Refresh saved notes' }).click();
+      const replyNote = savedNotes.locator('.saved-note').filter({ hasText: 'Reply · Hindi → English' }).first();
+      await expect(replyNote).toBeVisible({ timeout: 30_000 });
+      await replyNote.click();
+      await expect(page.getByText('IN ENGLISH FOR YOU', { exact: false })).toBeVisible();
+      await expect(page.locator('#translation')).not.toHaveValue('');
+      await expect(page.getByRole('button', { name: 'Approve & create Hindi audio' })).toHaveCount(0);
+      const topic = page.locator('.topic-card').first();
+      await expect(topic.locator('blockquote')).toBeVisible();
+      await expect(topic.getByText('AI-generated translation', { exact: true })).toBeVisible();
+      await topic.getByRole('button', { name: 'Source audio', exact: true }).click();
+      await expect(topic.locator('audio')).toHaveAttribute('src', /^blob:/);
+      await topic.getByRole('button', { name: 'Keep open', exact: true }).click();
+      await expect(topic.getByRole('button', { name: 'Followed up', exact: true })).toBeVisible();
+      await topic.getByRole('button', { name: 'Followed up', exact: true }).click();
+      await expect(topic.getByRole('button', { name: 'Reopen', exact: true })).toBeVisible();
+      await topic.getByRole('button', { name: 'Reopen', exact: true }).click();
+      await expect(topic.getByRole('button', { name: 'Followed up', exact: true })).toBeVisible();
+      await topic.getByRole('button', { name: 'Edit', exact: true }).click();
+      const topicDialog = page.getByRole('dialog', { name: 'Edit family topic' });
+      await topicDialog.getByLabel('Suggested question').fill('How did your appointment go?');
+      await topicDialog.getByRole('button', { name: 'Save topic', exact: true }).click();
+      await expect(topicDialog).not.toBeVisible({ timeout: 60_000 });
+      await expect(topic).toContainText('How did your appointment go?');
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({ path: path.join(familyEvidence, 'sender-reply-and-thread.png'), fullPage: true });
+      await page.getByRole('button', { name: 'Before calling Sample grandmother', exact: true }).click();
+      const callDialog = page.getByRole('dialog', { name: 'Before calling', exact: true });
+      await expect(callDialog).toContainText('How did your appointment go?');
+      await callDialog.getByLabel('Phone number (optional)').fill('+919999999999');
+      await callDialog.getByRole('button', { name: 'Save phone number', exact: true }).click();
+      await expect(callDialog.getByRole('link', { name: 'Call Sample grandmother', exact: true })).toHaveAttribute('href', 'tel:+919999999999');
+      await callDialog.screenshot({ path: path.join(familyEvidence, 'call-preparation.png') });
+      await page.keyboard.press('Escape');
+      await savedNote.click();
+      await page.getByRole('button', { name: 'Revoke link', exact: true }).click();
+      await expect(page.getByText('Link revoked.', { exact: true })).toBeVisible({ timeout: 60_000 });
+      await recipient.reload();
+      await expect(recipient.getByRole('heading', { name: 'यह लिंक उपलब्ध नहीं है।', exact: true })).toBeVisible({ timeout: 60_000 });
+      expect(await recipient.evaluate(() => !sessionStorage.getItem('baatcheet.cardToken'))).toBe(true);
+      await recipient.screenshot({ path: path.join(familyEvidence, 'recipient-revoked.png'), fullPage: true });
+      await page.getByRole('button', { name: 'Delete message', exact: true }).click();
+      await page.getByRole('button', { name: 'Confirm deletion', exact: true }).click();
+      await expect(page.getByText('Message and associated replies/audio deleted.', { exact: true })).toBeVisible({ timeout: 90_000 });
+      await expect(savedNotes.getByText('No saved notes for Sample grandmother yet.')).toBeVisible();
+    } finally {
+      await recipientBrowser.close();
+    }
   } finally {
     if (owner) await cleanupSyntheticUser(admin, owner);
   }
@@ -181,7 +298,12 @@ async function cleanupSyntheticUser(admin: SupabaseClient, owner: string) {
     const removed = await admin.storage.from("family-audio").remove(assets.data.map(row => row.path));
     if (removed.error) errors.push("Could not remove synthetic audio objects.");
   }
-  for (const table of ["voice_messages", "family_members", "idempotency_records"]) {
+  const cardIds = await admin.from('voice_cards').select('id').eq('owner_id', owner);
+  if (cardIds.data?.length) {
+    const cleaned = await admin.from('idempotency_records').delete().in('owner_id', cardIds.data.map(c => c.id));
+    if (cleaned.error) errors.push('Could not remove synthetic card retry records.');
+  }
+  for (const table of ["processing_jobs", "voice_messages", "family_members", "idempotency_records"]) {
     const removed = await admin.from(table).delete().eq("owner_id", owner);
     if (removed.error) errors.push(`Could not remove synthetic rows from ${table}.`);
   }

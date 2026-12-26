@@ -37,3 +37,14 @@ def upload(owner: uuid.UUID, message: uuid.UUID, asset: uuid.UUID, data: bytes, 
 
 def download(path: str) -> bytes:
     return object_request("GET", path)
+
+
+def remove(paths: list[str]):
+    if not paths:
+        return
+    url, key = credentials()
+    try:
+        client = create_client(url, key, options=ClientOptions(persist_session=False, auto_refresh_token=False))
+        client.storage.from_('family-audio').remove(paths)
+    except Exception:
+        raise AppError('STORAGE_FAILED', 'Audio deletion could not finish. Please retry cleanup.', 502, True) from None

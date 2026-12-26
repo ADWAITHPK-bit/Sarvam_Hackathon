@@ -60,3 +60,34 @@ class DateInput(StrictModel):
 class ApprovalInput(StrictModel):
     revision: int = Field(ge=1)
     back_translation_reviewed: Literal[True]
+
+
+class CardInput(StrictModel):
+    revision: int = Field(ge=1)
+
+
+class CardCreateInput(CardInput):
+    sender_name: str = Field(default='आपका परिवार', min_length=1, max_length=80)
+
+
+class ReplyMetadata(StrictModel):
+    recorded_at: datetime
+    recording_timezone: str = Field(max_length=80)
+    consent: Literal[True]
+
+
+class TopicEdit(StrictModel):
+    revision: int = Field(ge=1)
+    title: str | None = Field(default=None, min_length=1, max_length=120)
+    question: str | None = Field(default=None, min_length=1, max_length=300)
+
+    @model_validator(mode="after")
+    def nonempty(self):
+        if self.title is None and self.question is None:
+            raise ValueError('Provide a title or question.')
+        return self
+
+
+class TopicState(StrictModel):
+    revision: int = Field(ge=1)
+    reason: Literal['followed_up', 'dismissed'] = 'followed_up'

@@ -17,6 +17,7 @@ SUPABASE_PUBLISHABLE_KEY=your-public-project-key
 SUPABASE_SECRET_KEY=your-server-only-secret-or-service-role-key
 DATABASE_URL=postgresql://postgres.your-project:YOUR_PASSWORD@YOUR_SESSION_POOLER_HOST:5432/postgres?sslmode=require
 CORS_ORIGINS=http://127.0.0.1:3000,http://localhost:3000
+FRONTEND_ORIGIN=http://127.0.0.1:3000
 ```
 
 Copy the actual connection URL from Supabase's Connect panel; URL-encode special characters in its password. Use the session pooler URL when direct IPv6 connectivity is unavailable. Keep database credentials and secret keys out of chat, browser settings and Git. The frontend does not need them.
@@ -57,7 +58,7 @@ npm.cmd run dev
 
 Open `http://127.0.0.1:3000`. Sign in with your email code, add a family member, consent to processing, record a message, and choose **Translate & review**. Check all three text views. Saving either text creates a new revision and invalidates previous approval/audio. Confirm each detected date or choose **Leave undated**, acknowledge the back-translation, and generate the Hindi audio.
 
-The recorder stops just before 30 seconds to allow for encoder padding. Streaming WebM recordings may lack a duration header: the backend measures the decoded 16 kHz mono PCM WAV instead. Decoding is bounded at 31 seconds, and anything above 30 seconds is rejected; accepted recordings are complete. Private playback is authorized through the API, not public bucket URLs. Shareable recipient cards are a later phase and are not shown as working here.
+The recorder stops just before 30 seconds to allow for encoder padding. Streaming WebM recordings may lack a duration header: the backend measures the decoded 16 kHz mono PCM WAV instead. Decoding is bounded at 31 seconds, and anything above 30 seconds is rejected; accepted recordings are complete. Private playback is authorized through the API, not public bucket URLs. Private recipient cards, replies, Family Thread, calling preparation and deletion are implemented; see [the family-loop guide](family-loop.md) for their behavior and verification.
 
 ## Verification
 
@@ -95,3 +96,24 @@ npm.cmd run test:e2e -- sender.spec.ts
 ```
 
 This verifies a real temporary Supabase session and uses a labelled synthetic WAV as Chromium's microphone input. It does not test email delivery. Cleanup errors fail explicitly. Do not run the backend acceptance test concurrently with an external worker: that test controls its own queue processing.
+
+
+## Sharing and recipient replies
+
+Migration `0003_cards_topics` is required for the new routes. Run `alembic upgrade head` with the API/worker stopped, then restart both so they use the current models and job kinds.
+
+`FRONTEND_ORIGIN` must match the frontend URL used by recipients. For a preview on port 3100, set it to `http://127.0.0.1:3100` and include that origin in `CORS_ORIGINS`. For a public deployment, use its HTTPS origin. Never paste a real private card link into public demo material.
+
+Open an approved outbound note, enter your display name, and create a private link. The recipient uses `/card` with the fragment capability; there is no recipient login. After they send a Hindi reply, refresh Saved voice notes or Family Thread to find the English translation and suggested follow-ups.
+
+The API supports DELETE and the `X-Card-Token` header for the recipient flow. Keep access logs that might record capability headers disabled. The recipient route uses no-referrer/no-store behavior and stores its token in per-tab session storage, with a visible fallback when storage is blocked.
+
+For real backend lifecycle verification, stop the external worker and run:
+
+```powershell
+# backend/
+$env:BAATCHEET_ACCEPTANCE_ALLOW_TEST_USERS='1'
+..\.venv\Scripts\python.exe -m pytest tests/unit tests/acceptance/test_cards.py -q -s
+```
+
+Restart the worker before browser testing. The expanded `sender.spec.ts` now covers the recipient reply, Family Thread, call preparation, revocation and deletion as well as the original sender/mobile-saved-notes journey. Human email delivery, actual phone calls, device accessibility and translation accuracy remain separate checks.
