@@ -6,7 +6,9 @@ The Next.js interface and authenticated FastAPI routes have passed real hosted S
 
 Use a dedicated hosted development project. Keep the chosen infrastructure: Supabase Auth email OTP, Supabase PostgreSQL and a private `family-audio` Storage bucket. Docker/local Supabase is also supported for the same services, but no SQLite or guest-auth fallback exists.
 
-In the Supabase dashboard, enable email sign-in. Set the **Magic Link** email template to display `{{ .Token }}` so the sender receives the OTP that this interface accepts. Configure the site URL to match your frontend and use production email delivery settings before a public launch.
+In the Supabase dashboard, enable email sign-in. The app accepts the default email confirmation/sign-in link and an optional numeric code. To send a code, customize the **Magic Link** email template to display `{{ .Token }}`. Configure **Authentication → URL Configuration → Site URL** to match the running frontend. For ordinary local testing, use `http://localhost:3000/`. Add other frontend origins you use, such as `http://127.0.0.1:3100/`, to the allowed redirect URLs. The frontend explicitly requests a return to its current origin; Supabase may fall back to the configured Site URL when that return address is not allowed. Use production email delivery settings before a public launch.
+
+Open email links on the same computer as the local app. If a confirmation opens `localhost:3000` but the app is only listening on port 3100, it cannot reach the app. Start the frontend on port 3000, then refresh the failed confirmation tab; request a fresh email if the link expired. Do not paste confirmation URLs containing sign-in credentials into logs or chat. See [the verified redirect fix](verification/auth-redirect-results.md).
 
 Add these values to the **root `.env`**, preserving the existing Sarvam key:
 

@@ -67,9 +67,10 @@ export default function Home() {
 
   useEffect(() => {
     if (!supabase) return;
-    supabase.auth.getSession().then(({ data }) => setSession(data.session));
+    supabase.auth.getSession().then(({ data, error }) => { setSession(data.session); if (error) setError("The sign-in link could not be verified. Request a fresh sign-in email or enter its code."); });
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_, next) => {
       setSession(next);
+      if (next) setAuthDialog(false);
       if (!next) { setFamilies([]); setFamilyId(""); setMessage(null); setJobId(null); setJob(null); setHistory([]); setHistoryError(""); setPendingNote(null); retryKeys.current.clear(); recorder.reset(); }
     });
     return () => subscription.unsubscribe();
@@ -307,9 +308,9 @@ function AuthDialog({ onClose }: { onClose: () => void }) {
   const [busy, setBusy] = useState(false); const [error, setError] = useState("");
   return <Modal title={configured ? "Your family space awaits." : "Connect your family space."} onClose={onClose}>
     {!configured ? <div className="setup-details"><p>Sign-in, private recordings and saved reviews use Supabase. Add your project’s public settings in <code>frontend/.env.local</code>, and its server settings in the root <code>.env</code>.</p><p>The server also needs the database migration and a running processing worker. There’s no guest account or simulated message history.</p><p>See the setup guide in <code>docs/sender-setup.md</code>. Never put a secret or service-role key in frontend settings.</p></div> : <form onSubmit={async e => { e.preventDefault(); setBusy(true); setError(""); try {
-      if (!sent) { const { error } = await supabase!.auth.signInWithOtp({ email, options: { shouldCreateUser: true } }); if (error) throw error; setSent(true); }
+      if (!sent) { const { error } = await supabase!.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: new URL("/", window.location.origin).href } }); if (error) throw error; setSent(true); }
       else { const { error } = await supabase!.auth.verifyOtp({ email, token: code, type: "email" }); if (error) throw error; onClose(); }
-    } catch (e) { setError(errorText(e)); } finally { setBusy(false); } }}><p>Sign in with a code sent to your email. No password to remember.</p><label className="field-label">Email address<input type="email" autoComplete="email" required value={email} disabled={sent || busy} onChange={e => setEmail(e.target.value)}/></label>{sent && <label className="field-label">Email verification code<input inputMode="numeric" autoComplete="one-time-code" required minLength={6} maxLength={8} value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ""))}/></label>}{error && <p role="alert" className="field-error">{error}</p>}<button className="primary-button" disabled={busy}>{busy ? <LoaderCircle className="spin" size={16}/> : null}{sent ? "Open my space" : "Send sign-in code"}<ArrowRight size={16}/></button>{sent && <button type="button" className="text-button" disabled={busy} onClick={() => { setSent(false); setCode(""); }}>Use a different email / resend</button>}</form>}
+    } catch (e) { setError(errorText(e)); } finally { setBusy(false); } }}><p>We’ll email you a sign-in link or a one-time code. Open the link on this computer, or enter the code below.</p>{sent && <p role="status">Check your email. If it contains a confirmation button, use that button to open BaatCheet. Enter a code here only if your email includes one.</p>}<label className="field-label">Email address<input type="email" autoComplete="email" required value={email} disabled={sent || busy} onChange={e => setEmail(e.target.value)}/></label>{sent && <label className="field-label">Email verification code<input inputMode="numeric" autoComplete="one-time-code" required minLength={6} maxLength={8} value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ""))}/></label>}{error && <p role="alert" className="field-error">{error}</p>}<button className="primary-button" disabled={busy}>{busy ? <LoaderCircle className="spin" size={16}/> : null}{sent ? "Open my space" : "Send sign-in email"}<ArrowRight size={16}/></button>{sent && <button type="button" className="text-button" disabled={busy} onClick={() => { setSent(false); setCode(""); }}>Use a different email / resend</button>}</form>}
   </Modal>;
 }
 

@@ -108,11 +108,11 @@ This is an actual configuration-dependent application: there is no guest session
 With Supabase configured, the dialog title is **Your family space awaits.**
 
 1. The user enters a required email address.
-2. **Send sign-in code** requests an email OTP through Supabase.
-3. A verification-code field appears. It accepts numeric input, with a configured length of 6–8 characters.
-4. **Open my space** verifies the code and closes the dialog on success.
+2. **Send sign-in email** requests a Supabase email and explicitly sets the return address to the current app origin.
+3. The default email contains a confirmation/sign-in link. Opening it on the same computer returns to the app, where the SDK establishes the real session. The dialog also shows a numeric-code field (6–8 characters) for email templates that include a code.
+4. **Open my space** verifies an entered code. An established session also closes the dialog automatically, including sign-in through an email link.
 
-The email field is locked after the code is requested. **Use a different email / resend** returns to the email-entry step; another submit requests the code. It is not a resend countdown.
+The email field is locked after the email is requested. The dialog explains that users should click the email's confirmation button or enter a code only if the email includes one. **Use a different email / resend** returns to the email-entry step; another submit requests the email. It is not a resend countdown.
 
 Busy states disable submission and show a spinner. Provider errors appear inside the dialog.
 
