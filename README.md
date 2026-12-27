@@ -397,6 +397,8 @@ Planned integrations: **Saaras** for speech-to-text, **Sarvam Translate / Mayura
 
 ## Local development
 
+**Windows local preview:** double-click [Start-BaatCheet.cmd](Start-BaatCheet.cmd), then open **http://localhost:3000**. The starter runs the frontend, API and worker independently of temporary chat terminals, supports IPv4/IPv6 localhost, and reuses an already-running instance. Use [Stop-BaatCheet.cmd](Stop-BaatCheet.cmd) to stop it. See [local preview instructions](docs/local-preview.md) and [verified startup results](docs/verification/local-launcher-results.md).
+
 Implemented now: the Next.js sender and Hindi recipient interfaces, private cards and replies, Family Thread, call preparation, durable deletion, authenticated FastAPI routes, PostgreSQL migrations, private Storage integration, worker, provider adapters, fixed Hindi prompts and verification tests. Follow [the sender setup guide](docs/sender-setup.md) to connect hosted Supabase and start the app. A new installation needs its own connection settings; the recorded sender and family-loop gates passed against the configured hosted test project.
 
 Prerequisites: Python 3.11+, FFmpeg and FFprobe on PATH, and a Sarvam API key. On Windows the CLI also discovers the ignored `.tools/ffmpeg/*/bin/` build used locally; otherwise set `FFMPEG_PATH` and `FFPROBE_PATH` in `.env`. Install the tools from the [FFmpeg download page](https://ffmpeg.org/download.html). Node.js and Docker/local Supabase are needed for later phases.

@@ -34,6 +34,8 @@ NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000
 
 ## Start the services
 
+For this already-configured Windows workspace, double-click [Start-BaatCheet.cmd](../Start-BaatCheet.cmd). It keeps the frontend, API and worker running independently of the chat terminal. Use [the local preview guide](local-preview.md) for startup, status and stopping. The separate terminal commands below are useful for development and debugging; use one startup method at a time.
+
 From the repository root, install the Python package and apply the migration to your dedicated project:
 
 ```powershell
