@@ -4,7 +4,7 @@ BaatCheet defaults to **Password** in the sign-in dialog. Supabase verifies the 
 
 ## Enter the app now
 
-1. Start the local app with `Start-BaatCheet.cmd`, then open `http://localhost:3000/`.
+1. Open [the public HTTPS app](https://baatcheet-qeu0.onrender.com/) on your PC or phone. Local development remains available through `Start-BaatCheet.cmd` at `http://localhost:3000/`.
 2. Choose **Sign in → Password**.
 3. Open `.local/test-signin.json` locally and copy its email and password into the form. Keep this file private or save the login in your password manager.
 4. Add a family member in this account's own family space and test the normal recording/review/reply features.

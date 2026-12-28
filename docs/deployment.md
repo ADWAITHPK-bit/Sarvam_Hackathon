@@ -2,7 +2,7 @@
 
 The deployment package runs the Next.js website, FastAPI API, processing worker and FFmpeg in one Docker web service. Supabase remains the hosted authentication, database and private audio-storage service, and Sarvam remains the language provider. A frontend-only deployment does not run the recording/translation/reply pipeline.
 
-**Deployment status:** the Linux Docker image build and local 512 MiB/0.1 CPU smoke passed. Cloud account connection, service creation and public end-to-end verification are pending. This guide and the repository package do not establish that a live website exists.
+**Deployment status (28 December 2026):** [BaatCheet is live](https://baatcheet-qeu0.onrender.com/) on Render Free. The first rollout of `c4632f2` completed successfully. Public HTTPS website, API health and supervisor health returned 200; anonymous family access returned 401. See [the public verification report](verification/public-deployment.md) for feature checks and remaining limits.
 
 ## Free hosting choice
 

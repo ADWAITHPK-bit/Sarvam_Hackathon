@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-28",
+  "public_url": "https://baatcheet-qeu0.onrender.com/",
+  "provider": "Render",
+  "plan": "free",
+  "service_id": "srv-dcp4rk3tqb8s739p4vd0",
+  "deployment_id": "dep-dcp4rkrtqb8s739p50s0",
+  "deployed_commit": "c4632f2bc4c41f5adbf5b7f32d57126761ff6a70",
+  "render_status": "Live",
+  "rollout_seconds": 131,
+  "health": {
+    "/": 200,
+    "/api/health": 200,
+    "/healthz": 200,
+    "anonymous /api/family": 401
+  },
+  "supabase_plan_observed": "Free",
+  "credentials": "Seven required settings transferred with explicit authorization; values omitted; temporary transfer file removed.",
+  "purchases": [],
+  "public_browser_checks_distinct_passed": 24,
+  "runs": [
+    {
+      "scope": "baseline browser suite",
+      "passed": 22,
+      "failed": 1,
+      "seconds": 162,
+      "failure": "Recipient Hindi contract injected its synthetic hash after empty-card navigation."
+    },
+    {
+      "scope": "all locale contracts with complete synthetic links",
+      "passed": 11,
+      "failed": 0,
+      "seconds": 66
+    },
+    {
+      "scope": "live recording-to-reply, topics, call prep, revocation, deletion",
+      "passed": 1,
+      "failed": 0,
+      "seconds": 336,
+      "local_worker_running": false,
+      "synthetic_data_cleanup": "passed"
+    }
+  ],
+  "redirect_verification": {
+    "check": "real_supabase_verify_redirect_without_email_delivery",
+    "status": 303,
+    "public_origin_matches": true,
+    "has_session_fragment": true,
+    "email_sent": false
+  },
+  "limits": [
+    "Actual email inbox delivery not tested.",
+    "Phone layout and secure media tested in browser automation; physical Android/iPhone and native share sheet not tested.",
+    "No real phone call placed.",
+    "Only English/Hindi voice flow rerun publicly; eleven-language provider/API matrix passed earlier locally.",
+    "Native-speaker quality and older-adult usability review remain pending.",
+    "Render idle sleep pauses the worker; first visit can take a minute or longer.",
+    "AI uses existing free/hackathon credits; no top-up or unlimited-free-AI promise."
+  ]
+}
