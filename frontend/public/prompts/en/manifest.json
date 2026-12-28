@@ -1,0 +1,50 @@
+{
+  "language": "en-IN",
+  "review_status": "native_review_pending",
+  "generation": "Sarvam AI; fixed scripts, no per-visit synthesis",
+  "voice": "simran_en_customer",
+  "prompts": [
+    {
+      "id": "listen",
+      "script": "Hello. Press the large button to listen to your family's message.",
+      "duration_seconds": 4.241,
+      "sha256": "7160c5ae7a02bfdf83ac8ce89c3b2fda10de08dcfff52fb68f7fde619e7adc7e"
+    },
+    {
+      "id": "ai_translation",
+      "script": "You will now hear an AI-generated translation in your language. This is not your family member's real voice.",
+      "duration_seconds": 7.62,
+      "sha256": "51d055fd050dc0a1f260f1046782a65273851dcf83aea2cc22054bc974cecd07"
+    },
+    {
+      "id": "recording_start",
+      "script": "Speak your message now. Press the stop button when you have finished.",
+      "duration_seconds": 4.153,
+      "sha256": "1814f076ad738eabadf697dbddc4e8cf95b52d9b769ff0dabeb2a4f3941eabcc"
+    },
+    {
+      "id": "recording_stop",
+      "script": "Recording has stopped. Listen to your message now.",
+      "duration_seconds": 3.174,
+      "sha256": "193ca5946359c72202b90797812ad3e40b8dfd103fd9b1d4beecf70c9f49305d"
+    },
+    {
+      "id": "review",
+      "script": "If the message sounds right, press Send. Otherwise choose Record again.",
+      "duration_seconds": 4.863,
+      "sha256": "3431b331be09963e651e297ca71c71dc3c2f745116138b2129d1719ccb2a3f36"
+    },
+    {
+      "id": "send",
+      "script": "Your message has been sent.",
+      "duration_seconds": 1.564,
+      "sha256": "b7db1def18974141741d9d38b02b7c01f9cce5c6d7bed266571b802ff5a5d29b"
+    },
+    {
+      "id": "permission",
+      "script": "Allow microphone access in your browser to record a message.",
+      "duration_seconds": 3.699,
+      "sha256": "5a1c58fa920adc5aa6c0ef096d6bc49227c1bf944535b273d15ee12db6746802"
+    }
+  ]
+}

@@ -3,6 +3,7 @@ from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+from app.languages import Language
 
 
 class StrictModel(BaseModel):
@@ -16,14 +17,14 @@ class EmptyInput(StrictModel):
 class FamilyInput(StrictModel):
     name: str = Field(min_length=1, max_length=80)
     relationship: str = Field(min_length=1, max_length=40)
-    native_language: Literal["hi-IN"] = "hi-IN"
+    native_language: Language = "hi-IN"
     form_of_address: str = Field(min_length=1, max_length=80)
     phone_number: str | None = Field(default=None, max_length=30)
 
 
 class UploadMetadata(StrictModel):
     family_member_id: UUID
-    source_language: Literal["auto", "en-IN", "hi-IN"] = "auto"
+    source_language: Language | Literal['auto'] = "auto"
     recorded_at: datetime
     recording_timezone: str = Field(max_length=80)
     consent: Literal[True]

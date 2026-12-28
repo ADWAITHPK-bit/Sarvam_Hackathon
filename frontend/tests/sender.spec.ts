@@ -17,7 +17,7 @@ test.use({
 test("real family loop: sender review, saved notes, Hindi reply, topics and deletion", async ({ page, context }) => {
   test.setTimeout(720_000);
   page.setDefaultTimeout(30_000);
-  const evidence = path.resolve("../docs/verification/family-loop");
+  const evidence = path.resolve("../docs/verification/chat-redesign");
   mkdirSync(evidence, { recursive: true });
   await page.setViewportSize({ width: 390, height: 844 });
   if (process.env.BAATCHEET_TEST_DIAGNOSTICS === "1") {
@@ -51,11 +51,12 @@ test("real family loop: sender review, saved notes, Hindi reply, topics and dele
     // Email delivery/OTP entry remains a separate human sign-in check.
     const storageKey = `sb-${new URL(url!).hostname.split(".")[0]}-auth-token`;
     await page.addInitScript(({ key, session }) => localStorage.setItem(key, JSON.stringify(session)), { key: storageKey, session: verified.data.session });
+    await page.addInitScript(markSyntheticCapture);
     await context.grantPermissions(["microphone"]);
     await page.goto("/");
-    await expect(page.getByRole("button", { name: "Sign out", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Sign out of BaatCheet", exact: true })).toBeVisible();
     await page.screenshot({ path: path.join(evidence, "sender-after-sign-in.png"), fullPage: true });
-    await page.getByRole("button", { name: "Someone you love", exact: true }).click();
+    await page.getByRole("button", { name: "Add a family member", exact: true }).click();
     const dialog = page.getByRole("dialog");
     await dialog.getByLabel("Their name").fill("Sample grandmother");
     await dialog.getByLabel("What you call them").fill("Dadi");
@@ -100,6 +101,7 @@ test("real family loop: sender review, saved notes, Hindi reply, topics and dele
     // A reload discards local React state: the saved note must come back from
     // the real authenticated list/detail endpoints, not an in-memory fixture.
     await page.reload();
+    await page.locator(".person").filter({ hasText: "Sample grandmother" }).click();
     const savedNote = savedNotes.getByRole("button").filter({ hasText: "Dadi, Ravi is not going tomorrow." });
     await expect(savedNote).toBeVisible();
     await expect(savedNote).toContainText("Audio ready");
@@ -107,6 +109,21 @@ test("real family loop: sender review, saved notes, Hindi reply, topics and dele
     await expect(page.getByText("Approved Hindi audio", { exact: true })).not.toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await savedNotes.screenshot({ path: path.join(evidence, "mobile-saved-notes.png") });
+
+    // The chat bubbles have actual private audio players in both directions,
+    // not merely an action that reopens the review panel.
+    await savedNotes.getByRole("button", { name: "Original", exact: true }).click();
+    const bubbleOriginal = savedNotes.getByLabel("Original voice note", { exact: true });
+    await expect(bubbleOriginal).toHaveAttribute("src", /^blob:/);
+    await bubbleOriginal.evaluate((audio: HTMLAudioElement) => audio.play());
+    await expect.poll(() => bubbleOriginal.evaluate((audio: HTMLAudioElement) => audio.currentTime)).toBeGreaterThan(0);
+    await savedNotes.getByRole("button", { name: "AI translation", exact: true }).click();
+    const bubbleTranslation = savedNotes.getByLabel("AI translation voice note", { exact: true });
+    await expect(bubbleTranslation).toHaveAttribute("src", /^blob:/);
+    await bubbleTranslation.evaluate((audio: HTMLAudioElement) => audio.play());
+    await expect.poll(() => bubbleTranslation.evaluate((audio: HTMLAudioElement) => audio.currentTime)).toBeGreaterThan(0);
+    await expect.poll(() => bubbleOriginal.evaluate((audio: HTMLAudioElement) => audio.paused)).toBe(true);
+    await bubbleTranslation.evaluate((audio: HTMLAudioElement) => audio.pause());
 
     await savedNote.click();
     await expect(page.locator("#transcript")).toHaveValue("Dadi, Ravi is not going tomorrow.");
@@ -143,6 +160,15 @@ test("real family loop: sender review, saved notes, Hindi reply, topics and dele
     await expect(savedNote).toHaveAttribute("aria-current", "true");
     await expect(page.locator("#transcript")).toHaveValue("Dadi, Ravi is not going tomorrow.");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    // The explicit presentation switch must preserve the selected chat and
+    // opened revision just as a physical viewport resize does.
+    await page.getByRole("button", { name: "Mobile", exact: true }).click();
+    await expect(page.locator(".chat-contact")).toContainText("Sample grandmother");
+    await expect(page.locator("#transcript")).toHaveValue("Dadi, Ravi is not going tomorrow.");
+    await expect(savedNote).toHaveAttribute("aria-current", "true");
+    await page.getByRole("button", { name: "Desktop", exact: true }).click();
+    await expect(page.locator(".chat-contact")).toContainText("Sample grandmother");
+    await expect(page.locator("#transcript")).toHaveValue("Dadi, Ravi is not going tomorrow.");
     // Capture the fixed sidebar at the top of the page, rather than at the
     // scroll offset left by opening a note on mobile.
     await page.evaluate(() => window.scrollTo(0, 0));
@@ -173,10 +199,14 @@ test("real family loop: sender review, saved notes, Hindi reply, topics and dele
     await expect(savedNote).toHaveAttribute("aria-current", "true");
 
     // Complete the family loop through the real no-login Hindi card.
-    const familyEvidence = path.resolve("../docs/verification/family-loop");
+    const familyEvidence = path.resolve("../docs/verification/chat-redesign");
     mkdirSync(familyEvidence, { recursive: true });
     await page.getByLabel("Your name on the card").fill("Sample grandchild");
+    const sharingResponse = page.waitForResponse(response => new URL(response.url()).pathname.endsWith('/cards') && response.request().method() === 'POST');
     await page.getByRole("button", { name: "Create private link", exact: true }).click();
+    const shared = await sharingResponse;
+    const shareErrorCode = shared.ok() ? null : (await shared.json().catch(() => null))?.error?.code || 'UNSTRUCTURED_ERROR';
+    expect({ status: shared.status(), error: shareErrorCode }, 'Private card creation must return a successful real API response.').toEqual({ status: 201, error: null });
     const privateLinkInput = page.getByLabel("Private link", { exact: true });
     await expect(privateLinkInput).toBeVisible({ timeout: 60_000 });
     const privateLink = await privateLinkInput.inputValue();
@@ -184,6 +214,7 @@ test("real family loop: sender review, saved notes, Hindi reply, topics and dele
     const recipientBrowser = await chromium.launch({ args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", `--use-file-for-fake-audio-capture=${path.resolve('../.local/phase1/hindi.wav')}`] });
     try {
       const recipientContext = await recipientBrowser.newContext({ viewport: { width: 390, height: 844 }, permissions: ['microphone'] });
+      await recipientContext.addInitScript(markSyntheticCapture);
       const recipient = await recipientContext.newPage();
       if (process.env.BAATCHEET_TEST_DIAGNOSTICS === '1') recipient.on('response', response => {
         const endpoint = new URL(response.url()).pathname;
@@ -244,7 +275,10 @@ test("real family loop: sender review, saved notes, Hindi reply, topics and dele
       await expect(page.getByText('IN ENGLISH FOR YOU', { exact: false })).toBeVisible();
       await expect(page.locator('#translation')).not.toHaveValue('');
       await expect(page.getByRole('button', { name: 'Approve & create Hindi audio' })).toHaveCount(0);
-      const topic = page.locator('.topic-card').first();
+      await page.getByRole('button', { name:'Show Family Thread', exact:true }).click();
+      const topicId = await page.locator('.topic-card').first().getAttribute('data-topic-id');
+      expect(topicId).toBeTruthy();
+      const topic = page.locator(`.topic-card[data-topic-id="${topicId}"]`);
       await expect(topic.locator('blockquote')).toBeVisible();
       await expect(topic.getByText('AI-generated translation', { exact: true })).toBeVisible();
       await topic.getByRole('button', { name: 'Source audio', exact: true }).click();
@@ -271,6 +305,7 @@ test("real family loop: sender review, saved notes, Hindi reply, topics and dele
       await expect(callDialog.getByRole('link', { name: 'Call Sample grandmother', exact: true })).toHaveAttribute('href', 'tel:+919999999999');
       await callDialog.screenshot({ path: path.join(familyEvidence, 'call-preparation.png') });
       await page.keyboard.press('Escape');
+      await page.getByRole('button', { name:'Back to conversation', exact:true }).click();
       await savedNote.click();
       await page.getByRole('button', { name: 'Revoke link', exact: true }).click();
       await expect(page.getByText('Link revoked.', { exact: true })).toBeVisible({ timeout: 60_000 });
@@ -289,6 +324,17 @@ test("real family loop: sender review, saved notes, Hindi reply, topics and dele
     if (owner) await cleanupSyntheticUser(admin, owner);
   }
 });
+
+// Evidence annotation only: every full-page capture identifies the synthetic
+// account/audio, including empty-state screenshots before any seeded note exists.
+function markSyntheticCapture() {
+  document.addEventListener('DOMContentLoaded', () => {
+    const label = document.createElement('div');
+    label.textContent = 'Sample data · synthetic test account and speech';
+    label.style.cssText = 'position:fixed;top:3px;left:50%;transform:translateX(-50%);z-index:99999;pointer-events:none;max-width:95vw;padding:3px 8px;border-radius:5px;background:#fff3ca;color:#604c18;font:10px Arial,sans-serif;text-align:center;';
+    document.body.append(label);
+  }, { once: true });
+}
 
 async function cleanupSyntheticUser(admin: SupabaseClient, owner: string) {
   const errors: string[] = [];

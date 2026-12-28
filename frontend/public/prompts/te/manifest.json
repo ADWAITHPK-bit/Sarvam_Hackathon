@@ -1,0 +1,50 @@
+{
+  "language": "te-IN",
+  "review_status": "native_review_pending",
+  "generation": "Sarvam AI; fixed scripts, no per-visit synthesis",
+  "voice": "kavitha_te_conversation",
+  "prompts": [
+    {
+      "id": "listen",
+      "script": "నమస్కారం. మీ కుటుంబ సభ్యుల సందేశాన్ని వినడానికి పెద్ద బటన్‌ను నొక్కండి.",
+      "duration_seconds": 6.02,
+      "sha256": "f2eae6b76844953ffb4c85e761ee66429a159a387ed4841dfeaf8b4a5bff6eab"
+    },
+    {
+      "id": "ai_translation",
+      "script": "మీరు ఇప్పుడు మీ భాషలో AI ద్వారా రూపొందించిన అనువాదాన్ని వింటారు. ఇది మీ కుటుంబ సభ్యుని నిజమైన వాయిస్ కాదు.",
+      "duration_seconds": 9.14,
+      "sha256": "b70061ab4a75633abfb23fd5b2b89f2cacb36e3bee572e5219bec38b7f67cef8"
+    },
+    {
+      "id": "recording_start",
+      "script": "ఇప్పుడు మీ సందేశాన్ని మాట్లాడండి. మీరు పూర్తి చేసిన తర్వాత స్టాప్ బటన్‌ను నొక్కండి.",
+      "duration_seconds": 6.286,
+      "sha256": "56c05a006a68324b86a841cf9b4ab27c722c42173e879564e943142b728836ea"
+    },
+    {
+      "id": "recording_stop",
+      "script": "రికార్డింగ్ ఆగిపోయింది. ఇప్పుడు మీ సందేశాన్ని వినండి.",
+      "duration_seconds": 3.708,
+      "sha256": "97b6c1e02467ae1c6a2723fbbd8ff9eb27403918faf17242aec1fd41ce9b3350"
+    },
+    {
+      "id": "review",
+      "script": "సందేశం సరిగ్గా అనిపిస్తే, సెండ్ నొక్కండి. లేకపోతే మళ్లీ రికార్డ్ చేయండి ఎంచుకోండి.",
+      "duration_seconds": 7.087,
+      "sha256": "afa866a045c3559ddb1feea5654305220ab8d53395bf8f1b03f8a81a0a49f035"
+    },
+    {
+      "id": "send",
+      "script": "మీ సందేశం పంపబడింది.",
+      "duration_seconds": 2.198,
+      "sha256": "9a32c0cac43ea6bc7eab31c9764c5b35bf37c46ba5084fdd190abd43d44fdf41"
+    },
+    {
+      "id": "permission",
+      "script": "సందేశాన్ని రికార్డ్ చేయడానికి మీ బ్రౌజర్‌లో మైక్రోఫోన్ యాక్సెస్‌ను అనుమతించండి.",
+      "duration_seconds": 7.269,
+      "sha256": "e465c93e1ce3763f5ab7ba5939273bb7c2f39622319d88928a254f35ac5a7748"
+    }
+  ]
+}

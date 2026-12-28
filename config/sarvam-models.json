@@ -1,5 +1,5 @@
 {
-  "status": "candidate_pending_gate",
+  "status": "multilingual_integration_under_verification",
   "speech_to_text": "saaras:v4",
   "translation": "mayura:v1",
   "text_to_speech": "bulbul:v4-flash",
@@ -7,10 +7,35 @@
   "voices": {
     "hi-IN": "simran_hi_conversation",
     "en-IN": "simran_en_customer",
-    "hinglish": "shubh_enhi_companion"
+    "hinglish": "shubh_enhi_companion",
+    "bn-IN": "roopa_bn_conversational",
+    "gu-IN": "pooja_gu_conversational",
+    "kn-IN": "chaitra_kn_conversation",
+    "ml-IN": "simran_hi_conversation",
+    "mr-IN": "ishita_mr_conversational",
+    "od-IN": "simran_hi_conversation",
+    "pa-IN": "anand_pa_conversation",
+    "ta-IN": "gokul_ta_narration",
+    "te-IN": "kavitha_te_conversation"
   },
-  "required_languages": ["hi-IN", "en-IN"],
+  "required_languages": [
+    "en-IN",
+    "hi-IN",
+    "bn-IN",
+    "gu-IN",
+    "kn-IN",
+    "ml-IN",
+    "mr-IN",
+    "od-IN",
+    "pa-IN",
+    "ta-IN",
+    "te-IN"
+  ],
   "optional_languages_enabled": [],
   "tts_sample_rate": 16000,
-  "tts_codec": "wav"
+  "tts_codec": "wav",
+  "voice_notes": {
+    "ml-IN": "Shared multilingual v4 persona; native persona selection pending.",
+    "od-IN": "Shared multilingual v4 persona; native persona selection pending."
+  }
 }

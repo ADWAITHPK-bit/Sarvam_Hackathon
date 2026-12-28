@@ -1,0 +1,50 @@
+{
+  "language": "ta-IN",
+  "review_status": "native_review_pending",
+  "generation": "Sarvam AI; fixed scripts, no per-visit synthesis",
+  "voice": "gokul_ta_narration",
+  "prompts": [
+    {
+      "id": "listen",
+      "script": "வணக்கம். உங்கள் குடும்பத்தினரின் செய்தியைக் கேட்க பெரிய பொத்தானை அழுத்தவும்.",
+      "duration_seconds": 5.774,
+      "sha256": "d24e4234a8e7decb78dad7c9aa9b571e30bdad3bc488223ca0910487dcfbe806"
+    },
+    {
+      "id": "ai_translation",
+      "script": "இப்போது உங்கள் மொழியில் AI மூலம் உருவாக்கப்பட்ட மொழிபெயர்ப்பைக் கேட்பீர்கள். இது உங்கள் குடும்ப உறுப்பினரின் உண்மையான குரல் அல்ல.",
+      "duration_seconds": 9.22,
+      "sha256": "1e171efdcda824e067e28ad54baa4f7f46e6d006ea8aa550e511f6e13ca5cdc1"
+    },
+    {
+      "id": "recording_start",
+      "script": "இப்போது உங்கள் செய்தியைப் பேசவும். முடித்ததும் நிறுத்தும் பொத்தானை அழுத்தவும்.",
+      "duration_seconds": 5.758,
+      "sha256": "4caa99bb26099eb98bf6424b3e889f5d9fe63e63491994023aba29a25203bcc9"
+    },
+    {
+      "id": "recording_stop",
+      "script": "பதிவு நிறுத்தப்பட்டது. இப்போது உங்கள் செய்தியைக் கேட்கவும்.",
+      "duration_seconds": 3.887,
+      "sha256": "a5c8fa578b2ccbb31e1c9b0fe2030bec7d8f7650c0b6870ef924a6a50adc569d"
+    },
+    {
+      "id": "review",
+      "script": "செய்தி சரியாக இருந்தால், அனுப்பு என்பதை அழுத்தவும். இல்லையெனில் மீண்டும் பதிவு என்பதைத் தேர்ந்தெடுக்கவும்.",
+      "duration_seconds": 7.353,
+      "sha256": "f8f9a81bc8b7d19731807a7c77464db7eccc13eb0c3ae543ab6a679a733e7cc4"
+    },
+    {
+      "id": "send",
+      "script": "உங்கள் செய்தி அனுப்பப்பட்டுவிட்டது.",
+      "duration_seconds": 2.476,
+      "sha256": "f15074237575d5dea5ef69e6f319942fb2a7d94e181568dcef9bd0892c547a8c"
+    },
+    {
+      "id": "permission",
+      "script": "செய்தியைப் பதிவு செய்ய உங்கள் பிரவுசரில் மைக்ரோஃபோன் அணுகலை அனுமதிக்கவும்.",
+      "duration_seconds": 5.05,
+      "sha256": "691f9e0619f91ad1aa83093a19fec507cf7cfa7370f3e4e87b45a595df236dd8"
+    }
+  ]
+}

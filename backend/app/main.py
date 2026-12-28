@@ -24,6 +24,7 @@ from app.config import load_settings
 from app.dates import validate_recording
 from app.db import Asset, Card, DateRow, Family, JobRow, MessageRow, Replay, Topic, now, session
 from app.errors import AppError
+from app.languages import outbound_languages
 from app.schemas import ApprovalInput, DateInput, EditInput, EmptyInput, FamilyInput, UploadMetadata
 
 
@@ -176,7 +177,11 @@ def serialize_family(row, db=None):
     count = db.scalar(select(func.count()).select_from(Topic).join(MessageRow, Topic.source_message_id == MessageRow.id).where(
         Topic.family_member_id == row.id, Topic.owner_id == row.owner_id, Topic.status == 'open',
         Topic.source_revision == MessageRow.revision, MessageRow.review_state != 'deleting')) if db else 0
-    return {"id": str(row.id), 'open_topic_count': count, **{key: getattr(row, key) for key in
+    latest = db.scalar(select(MessageRow).where(MessageRow.family_member_id == row.id,
+        MessageRow.owner_id == row.owner_id, MessageRow.review_state != 'deleting').order_by(MessageRow.created_at.desc()).limit(1)) if db else None
+    return {"id": str(row.id), 'open_topic_count': count,
+            'last_voice_note': {'transcript': latest.payload.get('transcript'), 'recorded_at': latest.payload['recorded_at'], 'is_seed': latest.payload.get('is_seed',False)} if latest else None,
+            **{key: getattr(row, key) for key in
             ["name", "relationship", "native_language", "form_of_address", "phone_number"]}}
 
 
@@ -231,7 +236,7 @@ async def upload_message(request: Request, owner=Depends(authenticated), db=Depe
     except ValidationError:
         raise AppError("VALIDATION_ERROR", "Check the family, consent and recording details.", 422) from None
     validate_recording(body.recorded_at, body.recording_timezone)
-    owned(db, Family, body.family_member_id, owner)
+    family = owned(db, Family, body.family_member_id, owner)
     data = await audio.read(MAX_BYTES + 1)
     await audio.close()
     if not data or len(data) > MAX_BYTES:
@@ -256,7 +261,7 @@ async def upload_message(request: Request, owner=Depends(authenticated), db=Depe
     object_path = storage.upload(owner, message_id, asset_id, data, mime)
     message = MessageRow(id=message_id, owner_id=owner, family_member_id=body.family_member_id,
         payload={"direction": "outbound", "reply_to_card_id": None, "reply_to_message_id": None,
-                 "source_language": body.source_language, "target_language": "hi-IN", "back_translation_language": "en-IN",
+                 **outbound_languages(body.source_language, family.native_language),
                  "recorded_at": body.recorded_at.isoformat(), "recording_timezone": body.recording_timezone,
                  "received_at": now().isoformat(), "original_asset_id": str(asset_id), "translated_asset_id": None,
                  "transcript": None, "target_text": None, "back_translation": None, "is_seed": False,
@@ -328,7 +333,7 @@ def approve_message(message_id: uuid.UUID, body: ApprovalInput, owner=Depends(au
                     idempotency_key: str | None = Header(default=None)):
     message = owned(db, MessageRow, message_id, owner, lock=True)
     if message.payload.get('direction') == 'inbound':
-        raise AppError('INVALID_STATE', 'Replies are translated for reading; only outbound messages need audio approval.', 409)
+        raise AppError('INVALID_STATE', 'Replies are labelled AI translations; only outbound messages need sharing approval.', 409)
     require_revision(message, body.revision)
     route = f"/api/messages/{message_id}/approve"
     previous, pending = replay(db, owner, route, idempotency_key, body.model_dump())

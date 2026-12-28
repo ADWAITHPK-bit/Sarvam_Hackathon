@@ -1,0 +1,50 @@
+{
+  "language": "od-IN",
+  "review_status": "native_review_pending",
+  "generation": "Sarvam AI; fixed scripts, no per-visit synthesis",
+  "voice": "simran_hi_conversation",
+  "prompts": [
+    {
+      "id": "listen",
+      "script": "ନମସ୍କାର। ଆପଣଙ୍କ ପରିବାରର ବାର୍ତ୍ତା ଶୁଣିବା ପାଇଁ ବଡ଼ ବଟନ୍ ଦବାନ୍ତୁ।",
+      "duration_seconds": 5.396,
+      "sha256": "7a52a3730ed71ee2d1beeed3e0137349fd8eb8942fdac9b68c88d534dcac9d56"
+    },
+    {
+      "id": "ai_translation",
+      "script": "ଆପଣ ଏବେ ନିଜ ଭାଷାରେ ଏକ AI-ସୃଷ୍ଟ ଅନୁବାଦ ଶୁଣିବେ। ଏହା ଆପଣଙ୍କ ପରିବାର ସଦସ୍ୟଙ୍କ ପ୍ରକୃତ ସ୍ୱର ନୁହେଁ।",
+      "duration_seconds": 8.864,
+      "sha256": "fb15279325f7edf2aa18b931e32689aff7df55c900b3d981dbc7cb51f158e68e"
+    },
+    {
+      "id": "recording_start",
+      "script": "ବର୍ତ୍ତମାନ ଆପଣଙ୍କର ବାର୍ତ୍ତା କୁହନ୍ତୁ। ଶେଷ ହେବା ପରେ ଷ୍ଟପ୍ ବଟନ୍ ଦବାନ୍ତୁ।",
+      "duration_seconds": 5.042,
+      "sha256": "1b900b5ca1f28fec07b77b058584ca2e1aa22a5888ddfbf7d089bea720633665"
+    },
+    {
+      "id": "recording_stop",
+      "script": "ରେକର୍ଡିଂ ବନ୍ଦ ହୋଇଯାଇଛି। ବର୍ତ୍ତମାନ ଆପଣଙ୍କ ବାର୍ତ୍ତା ଶୁଣନ୍ତୁ।",
+      "duration_seconds": 4.863,
+      "sha256": "99df3870a7c52c9964fe6d03a6287c2558d28623a7fffd67a5dec8ecf1758188"
+    },
+    {
+      "id": "review",
+      "script": "ଯଦି ବାର୍ତ୍ତା ଠିକ୍ ଶୁଭୁଛି, ତେବେ ସେଣ୍ଡ୍ ଦବାନ୍ତୁ। ନଚେତ୍ ପୁଣି ରେକର୍ଡ କରନ୍ତୁ ବାଛନ୍ତୁ।",
+      "duration_seconds": 6.998,
+      "sha256": "51ee310abe8718d7f9290c25a865760b23e26dc684c072624a73b0aaa8ef1c4e"
+    },
+    {
+      "id": "send",
+      "script": "ଆପଣଙ୍କ ବାର୍ତ୍ତା ପଠାଯାଇଛି।",
+      "duration_seconds": 2.464,
+      "sha256": "d5247c926fb85545df6d5166cab2ecf0f7c8fb4d22768012f2e1660a89ac15b0"
+    },
+    {
+      "id": "permission",
+      "script": "ବାର୍ତ୍ତା ରେକର୍ଡ କରିବା ପାଇଁ ବ୍ରାଉଜରରେ ମାଇକ୍ରୋଫୋନ୍ ଆକ୍ସେସ୍ ଅନୁମତି ଦିଅନ୍ତୁ।",
+      "duration_seconds": 5.755,
+      "sha256": "369fc2cf50a27e7bb2feb91a531af6580ad5d6cf9e69cea02d549d03da8fcd30"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "language": "pa-IN",
+  "review_status": "native_review_pending",
+  "generation": "Sarvam AI; fixed scripts, no per-visit synthesis",
+  "voice": "anand_pa_conversation",
+  "prompts": [
+    {
+      "id": "listen",
+      "script": "ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ। ਆਪਣੇ ਪਰਿਵਾਰ ਦਾ ਸੁਨੇਹਾ ਸੁਣਨ ਲਈ ਵੱਡੇ ਬਟਨ ਨੂੰ ਦਬਾਓ।",
+      "duration_seconds": 4.963,
+      "sha256": "3352b68e10f877b8c5281936f2c0e2dcd53a43f70d75739244b453c51dd0dc6f"
+    },
+    {
+      "id": "ai_translation",
+      "script": "ਹੁਣ ਤੁਸੀਂ ਆਪਣੀ ਭਾਸ਼ਾ ਵਿੱਚ AI ਦੁਆਰਾ ਤਿਆਰ ਕੀਤਾ ਅਨੁਵਾਦ ਸੁਣੋਗੇ। ਇਹ ਤੁਹਾਡੇ ਪਰਿਵਾਰਕ ਮੈਂਬਰ ਦੀ ਅਸਲੀ ਆਵਾਜ਼ ਨਹੀਂ ਹੈ।",
+      "duration_seconds": 8.953,
+      "sha256": "810afa332ecbd2f72ebe220781f4e5d4d0b3dc94dd96787578a3d3edfd0fc2bc"
+    },
+    {
+      "id": "recording_start",
+      "script": "ਹੁਣ ਆਪਣਾ ਸੁਨੇਹਾ ਬੋਲੋ। ਜਦੋਂ ਤੁਸੀਂ ਪੂਰਾ ਕਰ ਲਵੋ ਤਾਂ ਸਟਾਪ ਬਟਨ ਦਬਾਓ।",
+      "duration_seconds": 6.028,
+      "sha256": "b92e93937a00eba4c3bafc2eda5c510afb5cfc3d312b1e726f71b84627870f42"
+    },
+    {
+      "id": "recording_stop",
+      "script": "ਰਿਕਾਰਡਿੰਗ ਰੁਕ ਗਈ ਹੈ। ਹੁਣ ਆਪਣਾ ਸੁਨੇਹਾ ਸੁਣੋ।",
+      "duration_seconds": 3.808,
+      "sha256": "a6d41a4c3c16eb0269958dd06ea2ab17b75da0e5c5c5b4bb97772bea9a32481f"
+    },
+    {
+      "id": "review",
+      "script": "ਜੇਕਰ ਸੁਨੇਹਾ ਸਹੀ ਲੱਗ ਰਿਹਾ ਹੈ, ਤਾਂ ਸੈਂਡ ਦਬਾਓ। ਨਹੀਂ ਤਾਂ ਦੁਬਾਰਾ ਰਿਕਾਰਡ ਚੁਣੋ।",
+      "duration_seconds": 5.851,
+      "sha256": "97e9055ef593423d4e471f725269fd11ee95571cc64db687cfac90fbeef69b10"
+    },
+    {
+      "id": "send",
+      "script": "ਤੁਹਾਡਾ ਸੁਨੇਹਾ ਭੇਜ ਦਿੱਤਾ ਗਿਆ ਹੈ।",
+      "duration_seconds": 2.198,
+      "sha256": "52dcd8859ef1ae814380aad11f29e4dfb963635a10b3bfdf794a009394d57926"
+    },
+    {
+      "id": "permission",
+      "script": "ਸੁਨੇਹਾ ਰਿਕਾਰਡ ਕਰਨ ਲਈ ਆਪਣੇ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਮਾਈਕ੍ਰੋਫੋਨ ਦੀ ਪਹੁੰਚ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ।",
+      "duration_seconds": 5.496,
+      "sha256": "467531324007ca6edd100e392a5af2133262557f29cdd1415684ce43ffea4245"
+    }
+  ]
+}

@@ -1,0 +1,146 @@
+{
+  "scope": "Real hosted Supabase, actual authenticated API routes, real leased processing workers and pinned Sarvam APIs. Synthetic speech/accounts only; actor-scoped cleanup. English-to-selected-language outgoing cards and selected-language-to-English replies. This does not assess human translation quality or every possible language pair.",
+  "passed_languages": 11,
+  "results": [
+    {
+      "language": "bn-IN",
+      "status": "passed",
+      "elapsed_seconds": 237.19
+    },
+    {
+      "language": "en-IN",
+      "status": "passed",
+      "elapsed_seconds": 163.22,
+      "grounded_topic_count": 0
+    },
+    {
+      "language": "gu-IN",
+      "status": "passed",
+      "elapsed_seconds": 159.53
+    },
+    {
+      "language": "hi-IN",
+      "status": "passed",
+      "elapsed_seconds": 238.12
+    },
+    {
+      "language": "kn-IN",
+      "status": "passed",
+      "elapsed_seconds": 197.73
+    },
+    {
+      "language": "ml-IN",
+      "status": "passed",
+      "elapsed_seconds": 327.43
+    },
+    {
+      "language": "mr-IN",
+      "status": "passed",
+      "elapsed_seconds": 204.72
+    },
+    {
+      "language": "od-IN",
+      "status": "passed",
+      "elapsed_seconds": 166.34
+    },
+    {
+      "language": "pa-IN",
+      "status": "passed",
+      "elapsed_seconds": 176.01
+    },
+    {
+      "language": "ta-IN",
+      "status": "passed",
+      "elapsed_seconds": 315.25
+    },
+    {
+      "language": "te-IN",
+      "status": "passed",
+      "elapsed_seconds": 170.79
+    }
+  ],
+  "verification_runs": [
+    {
+      "verification_shard": "multilingual-api-a",
+      "cases": [
+        {
+          "language": "en-IN",
+          "status": "failed",
+          "elapsed_seconds": 169.46
+        },
+        {
+          "language": "hi-IN",
+          "status": "passed",
+          "elapsed_seconds": 238.12
+        },
+        {
+          "language": "bn-IN",
+          "status": "passed",
+          "elapsed_seconds": 237.19
+        },
+        {
+          "language": "gu-IN",
+          "status": "passed",
+          "elapsed_seconds": 159.53
+        }
+      ]
+    },
+    {
+      "verification_shard": "multilingual-api-b",
+      "cases": [
+        {
+          "language": "kn-IN",
+          "status": "passed",
+          "elapsed_seconds": 197.73
+        },
+        {
+          "language": "ml-IN",
+          "status": "passed",
+          "elapsed_seconds": 327.43
+        },
+        {
+          "language": "mr-IN",
+          "status": "passed",
+          "elapsed_seconds": 204.72
+        },
+        {
+          "language": "od-IN",
+          "status": "passed",
+          "elapsed_seconds": 166.34
+        }
+      ]
+    },
+    {
+      "verification_shard": "multilingual-api-c",
+      "cases": [
+        {
+          "language": "pa-IN",
+          "status": "passed",
+          "elapsed_seconds": 176.01
+        },
+        {
+          "language": "ta-IN",
+          "status": "passed",
+          "elapsed_seconds": 315.25
+        },
+        {
+          "language": "te-IN",
+          "status": "passed",
+          "elapsed_seconds": 170.79
+        }
+      ]
+    },
+    {
+      "verification_shard": "multilingual-api-english",
+      "cases": [
+        {
+          "language": "en-IN",
+          "status": "passed",
+          "elapsed_seconds": 163.22,
+          "grounded_topic_count": 0
+        }
+      ]
+    }
+  ],
+  "initial_failure": "The first English case incorrectly required nonempty topics although the extraction contract permits no useful topic. Actual audio/date/language processing succeeded. The assertion was corrected to allow an empty list while checking every returned quote; the English case was rerun and passed."
+}

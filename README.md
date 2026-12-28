@@ -5,10 +5,16 @@
 BaatCheet helps family members stay connected across language and distance. A sender records a short voice note, reviews its translation, and shares a private voice card. The recipient can listen to both the original voice and the translated audio, then reply in their own language. The sender receives a translated reply and a Family Thread: open conversation topics with source-linked follow-up questions.
 
 **Hackathon track:** Call Family More
-**Status:** Hindi recording/review flow verified against hosted Supabase and real Sarvam APIs. Phase 1 and the automated sender gate passed. Private cards, Hindi replies, Family Thread, call preparation and deletion are implemented locally. All 38 unit checks, 2 hosted lifecycle checks and 3 browser checks passed. Email delivery, human usability/language evaluation and public deployment remain pending.
+**Status:** Dark chat-style sender redesign and eleven-language integration implemented locally. The sender has family chats, voice bubbles, three-panel review, a mobile/desktop presentation switch and a separate Family Thread. Recipient cards use the selected language for text and fixed spoken instructions. Provider and full authenticated API/worker checks passed across all eleven languages. The production build, 64 unit checks, 11 language API flows, 22 distinct browser checks and constrained Docker runtime verification passed locally. Public deployment and native-speaker/usability evaluation remain pending.
 **Repository:** [ADWAITHPK-bit/Sarvam_Hackathon](https://github.com/ADWAITHPK-bit/Sarvam_Hackathon) · No deployed app or demo video yet.
 
+## Free full-app deployment
+
+The Dockerfile, Render Free Blueprint and production supervisor prepare one public app containing the website, API and worker. Cloud account connection, service creation and public verification are still pending; no public app URL is claimed. Follow [the free deployment guide](docs/deployment.md). Free idle sleep also pauses the worker.
+
 ## Current build evidence
+
+**Current chat and multilingual increment:** see [implemented UI/UX](docs/UI-UX-README.md) and [language integration, verification and limitations](docs/multilingual-chat.md). Earlier milestones below retain their historical scope. Current verified results and unfinished checks are separated in [the verification record](docs/verification/chat-multilingual-results.md).
 
 **Family loop — implementation:** private seven-day cards, no-login Hindi recipient recording/replies, source-grounded Family Thread, call preparation and durable message deletion are now implemented. Verification passed **38 unit checks**, **2 hosted lifecycle checks** and **3 browser checks**, including the full labeled synthetic family loop. See [implementation, setup and verification](docs/family-loop.md).
 
@@ -16,15 +22,15 @@ BaatCheet helps family members stay connected across language and distance. A se
 
 The recording/review milestone now includes the responsive Next.js page, email-OTP sign-in integration, family setup, browser recording/playback, editable transcript and Hindi translation, mandatory English back-translation review, recording-time correction, explicit date decisions and approved Hindi audio generation. The FastAPI routes, PostgreSQL migration, private Storage adapter and durable processing worker are implemented.
 
-**Verification:** 33 local backend tests, TypeScript checking, the production frontend build and two real-browser interface/layout checks passed. The real hosted backend acceptance test and authenticated browser sender test also passed, using explicitly synthetic audio/accounts and live provider calls. Browser verification includes editing, a fresh back-translation, explicit date decisions and approved Hindi playback. Email delivery was not tested. See [sender setup](docs/sender-setup.md) and [phase-two results](docs/verification/phase2-results.md).
+**Verification:** 33 local backend tests, TypeScript checking, the production frontend build and two real-browser interface/layout checks passed. The real hosted backend acceptance test and authenticated browser sender test also passed, using explicitly synthetic audio/accounts and live provider calls. Browser verification includes editing, a fresh back-translation, explicit date decisions and approved Hindi playback. Email delivery was not tested. See [sender setup](docs/sender-setup.md) and [phase-two results](docs/verification/phase 2-results.md).
 
 
-- **17 local tests passed:** exact-quote grounding, unresolved dates, error redaction, real WebM/Opus, MP4/AAC and Ogg/Opus conversion, overlong/oversized uploads and corrupt input.
-- **25 real Sarvam API calls succeeded:** `saaras:v4`, `mayura:v1`, `bulbul:v4-flash` and `sarvam-105b-conversations`. This verifies four product integrations at the provider level; it does not establish language accuracy or a completed user flow.
+- **17 local tests passed:** exact-quote grounding, unresolved dates, error redaction, real WebM/Opus, MP 4/AAC and Ogg/Opus conversion, overlong/oversized uploads and corrupt input.
+- **25 real Sarvam API calls succeeded:** `saaras:v 4`, `mayura:v 1`, `bulbul:v 4-flash` and `sarvam-105b-conversations`. This verifies four product integrations at the provider level; it does not establish language accuracy or a completed user flow.
 - **Three labelled synthetic speech samples** (English, Hindi and Hinglish) were transcribed, translated and back-translated. **Ten fixed Hindi prompt audio files** were generated and format-checked. The owner approved the current Hindi audio and translations; approval is bound to the generated artifact hashes.
 - **The live gate reported 1 passed, 1 failed:** the provider pipeline passed; the human-approval test correctly failed because no fluent-reviewer approval has been recorded. The owner subsequently approved the current artifacts; the recorded-evidence gate now passes and phase 2 is unblocked.
 
-See [actual provider evidence](docs/verification/phase1-report.json), [current verification notes](docs/verification/phase1-results.md), [Hindi prompt review](docs/verification/hindi-prompts.md) and [build/points checklist](docs/build-progress.md). All example speech is sample data; no real family recordings or API keys are committed.
+See [actual provider evidence](docs/verification/phase 1-report.json), [current verification notes](docs/verification/phase 1-results.md), [Hindi prompt review](docs/verification/hindi-prompts.md) and [build/points checklist](docs/build-progress.md). All example speech is sample data; no real family recordings or API keys are committed.
 
 ## The problem
 
@@ -42,7 +48,7 @@ Example: “Dadi mentioned her doctor’s visit. Ask how it went.” The source 
 
 ## MVP scope
 
-Build and test one complete two-way journey first. English/Hinglish ↔ Hindi is the only required language flow and hard gate. Tamil is optional: begin Tamil work only after the full Hindi flow passes all five phases. A Tamil failure or missing Tamil reviewer blocks Tamil alone and must not block the Hindi build or submission. Verify exact API models, modes and voices separately for every enabled language.
+Build and test one complete two-way journey first. The original Hindi-first milestone is now extended to all eleven languages shared by the pinned models: English, Hindi, Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil and Telugu. Every enabled language requires integration verification; native-speaker quality review remains a separate gate.
 
 **Included**
 
@@ -56,7 +62,7 @@ Build and test one complete two-way journey first. English/Hinglish ↔ Hindi is
 - Expiring, revocable card links; message deletion; basic consent and privacy notices.
 - A small developer-facing pipeline view showing actual processing stages and errors.
 
-**Later:** additional languages, scheduled reminders, family group summaries, phone-based access for non-smartphone users and consent-based voice cloning. These depend on research, implementation and testing; they are not MVP promises.
+**Later:** languages beyond the current eleven-language intersection, scheduled reminders, family group summaries, phone-based access for non-smartphone users and consent-based voice cloning. These depend on research, implementation and testing; they are not MVP promises.
 
 BaatCheet does not diagnose health conditions or determine how urgent a call is. A conversation starter is a suggestion, not a safety alert. Users decide when to call.
 
@@ -73,11 +79,11 @@ The Family Thread turns individual voice notes into a small, useful list of thin
 ## A nearly wordless recipient card
 
 1. Show the sender's name and one large **Play** button, with an accessible label and a visual indicator.
-2. After the recipient taps Play, play the fixed, pre-generated, fluent-speaker-checked Hindi instruction audio, then play the original and clearly labelled translated message. Provide pause, replay and individual audio choices as secondary controls.
-3. When playback finishes, present one large **Reply** button. Play the fixed Hindi recording instruction audio; show a clear recording indicator and a stop control.
+2. After the recipient taps Play, play the fixed, pre-generated instruction audio in the recipient’s language, then play the original and clearly labelled translated message. Provide pause, replay and individual audio choices as secondary controls. The existing Hindi prompts have owner approval; the new locales still require native-speaker review.
+3. When playback finishes, present one large **Reply** button and consent control. Play the fixed recording instruction audio in the recipient’s language; show a clear recording indicator and a stop control.
 4. Play back the reply and offer large **Send** and **Record again** choices. Explain microphone permission when needed.
 
-Hindi spoken instructions are fixed assets, not generated per request. Prepare the complete prompt set in phase 1: listen guidance, AI-translation announcement, reply guidance, recording start/stop, playback review, send/retry, permission guidance and recoverable-error guidance. Store versioned audio files and exact Hindi scripts under `frontend/public/prompts/hi/`, with a manifest of filenames, scripts, durations and fluent-reviewer sign-off in `docs/verification/hindi-prompts.md`. Phase 1 fails if any required asset, playback check or reviewer approval is missing. Runtime message audio remains generated from approved message text. Optional Tamil requires its own pre-generated, fluent-reviewed prompt set before Tamil is enabled; Hindi prompts do not count as Tamil accessibility coverage.
+Spoken instructions are fixed assets under `frontend/public/prompts/<language>/`, not generated per request. The existing owner-approved Hindi prompt set is preserved. The ten additional language sets contain pre-generated listening, AI-translation disclosure, recording start/stop, review, send and microphone-permission guidance, with scripts, durations and hashes in their manifests. New translations and spoken instructions are marked `native_review_pending`; they are not described as fluent-speaker-approved. See [multilingual implementation and verification](docs/multilingual-chat.md). Outgoing message audio is generated from the approved message revision; incoming replies have separately labelled AI spoken translations.
 
 Browsers can block audio autoplay, so the initial tap starts playback; do not depend on audio playing as soon as the page opens. Spoken prompts, screen-reader labels and readable text support different accessibility needs. Test the actual sequence with older adults on supported phones.
 
@@ -129,12 +135,12 @@ The database job table is the queue: workers claim rows transactionally with `FO
 
 ### Audio contract
 
-The browser probes `MediaRecorder.isTypeSupported` and prefers `audio/webm;codecs=opus`, then `audio/mp4`, then `audio/ogg;codecs=opus`. If none works, explain that recording is unsupported. The backend checks the actual container and stream with FFprobe, not just the supplied MIME type. Accept WebM/Opus, MP4/AAC and Ogg/Opus; reject other combinations. Upload limit: 10 MiB; decoded duration: greater than zero and at most 30 seconds. Check duration before and after conversion, and never silently trim.
+The browser probes `MediaRecorder.isTypeSupported` and prefers `audio/webm;codecs=opus`, then `audio/mp 4`, then `audio/ogg;codecs=opus`. If none works, explain that recording is unsupported. The backend checks the actual container and stream with FFprobe, not just the supplied MIME type. Accept WebM/Opus, MP 4/AAC and Ogg/Opus; reject other combinations. Upload limit: 10 MiB; decoded duration: greater than zero and at most 30 seconds. Check duration before and after conversion, and never silently trim.
 
-Normalize every accepted recording to **RIFF WAV, signed 16-bit little-endian PCM (`pcm_s16le`), 16,000 Hz, mono** before speech-to-text. Invoke FFmpeg with an argument list, generated temporary paths, a 30-second conversion timeout and no shell interpolation:
+Normalize every accepted recording to **RIFF WAV, signed 16-bit little-endian PCM (`pcm_s 16le`), 16,000 Hz, mono** before speech-to-text. Invoke FFmpeg with an argument list, generated temporary paths, a 30-second conversion timeout and no shell interpolation:
 
 ```text
-ffmpeg -nostdin -v error -i INPUT -vn -ac 1 -ar 16000 -c:a pcm_s16le OUTPUT.wav
+ffmpeg -nostdin -v error -i INPUT -vn -ac 1 -ar 16000 -c:a pcm_s 16le OUTPUT.wav
 ```
 
 Preserve the original for playback, store the normalized WAV privately for processing, and clean temporary files in `finally`. Do not run `-t 30` to conceal overlong input. Treat the TTS response as a separate asset; verify its returned format before playback and do not assume it is the STT format.
@@ -159,7 +165,7 @@ Every recording carries `recorded_at` as a UTC timestamp plus an IANA `recording
 
 Keep expressions such as “Friday”, “kal” and “15 March” verbatim. Compute candidates relative to the recording's local date and grammatical context, but preserve ambiguity: “kal” may mean yesterday or tomorrow; a date without a year also needs confirmation. Store candidate dates separately from `resolved_date`. `resolved_date` stays null until the authenticated sender explicitly confirms a date. They can also choose `unresolved`, leaving it null. No due-date sorting or dated reminder may use an unconfirmed candidate. Recipient replies follow the same rule, with confirmation by the dashboard owner.
 
-The review displays the target text and its back-translation into the sender's preferred language. Back-translation is another model output, not a correctness guarantee. Approval requires acknowledgment of the current revision and all date expressions marked either confirmed or intentionally unresolved. Any source or translation edit invalidates earlier approval and regenerates the affected translation/back-translation. Audio is generated only from the approved target revision; sharing is blocked until that revision's audio succeeds.
+The review displays the target text and its back-translation into the sender's preferred language. Back-translation is another model output, not a correctness guarantee. Approval requires acknowledgment of the current revision and all date expressions marked either confirmed or intentionally unresolved. Any source or translation edit invalidates earlier approval and regenerates the affected translation/back-translation. Outgoing audio is generated only from the approved target revision; sharing is blocked until that revision’s audio succeeds. Incoming replies have a clearly labelled AI spoken translation for the sender and cannot be shared as approved outgoing cards.
 
 ## Data model
 
@@ -179,7 +185,7 @@ Every inbound message must reference both the card used and the outbound message
 
 ## API contract
 
-This section records the broader target contract. Sender, card, reply and topic routes are implemented; [the family-loop guide](docs/family-loop.md) states the current boundaries, including pagination and verification filenames. Examples are **labelled contract fixtures**, not successful requests or real family data. Short IDs such as `m1` stand for UUIDs in examples only. JSON bodies reject unknown fields. Lists return `items` and `next_cursor`; default `limit=20`, maximum 100. Dates use ISO 8601; revision numbers start at 1. Responses use `application/json` except audio streaming and 204 responses.
+This section records the broader target contract. Sender, card, reply and topic routes are implemented; [the family-loop guide](docs/family-loop.md) states the current boundaries, including pagination and verification filenames. Examples are **labelled contract fixtures**, not successful requests or real family data. Short IDs such as `m 1` stand for UUIDs in examples only. JSON bodies reject unknown fields. Lists return `items` and `next_cursor`; default `limit=20`, maximum 100. Dates use ISO 8601; revision numbers start at 1. Responses use `application/json` except audio streaming and 204 responses.
 
 Sender calls require `Authorization: Bearer <Supabase access token>`. Card calls require `X-Card-Token`. On an incoming share link, read the token from the URL fragment and keep it in `sessionStorage` (key `baatcheet.cardToken`) so reload in the same tab works. A new fragment token replaces the saved token; a tokenless reload restores the saved token. Before removing the fragment from the address bar, render **Open in browser / Copy link** controls using the full share link, including its token. Once those controls are available and session storage succeeds, use `history.replaceState` to remove the fragment without navigation. Keep the controls available by reconstructing the full link from the saved token; never copy the tokenless address-bar URL. Open in browser uses that full link for the platform handoff; Copy link provides a fallback where an embedded browser cannot hand off automatically. If storage fails, retain the fragment and explain that reload persistence is unavailable. Clear the saved token and hide or disable these controls on expiry, revocation or explicit exit. Never put the token in localStorage, analytics, server-rendered pages or logs. Session storage supports reload in the same tab; another browser needs the full link. Apply `Cache-Control: no-store` and a no-referrer policy to cards. Never log token headers. Non-owned sender resources return 404.
 
@@ -192,25 +198,25 @@ Sender calls require `Authorization: Bearer <Supabase access token>`. Card calls
 ```
 
 ```json
-{"id":"f1","name":"Dadi","relationship":"grandmother","native_language":"hi-IN","form_of_address":"Dadi","phone_number":null}
+{"id":"f 1","name":"Dadi","relationship":"grandmother","native_language":"hi-IN","form_of_address":"Dadi","phone_number":null}
 ```
 
 `POST /api/messages` is multipart/form-data, not a JSON audio body: `audio` is the binary file and `metadata` is a JSON string:
 
 ```json
-{"family_member_id":"f1","source_language":"auto","recorded_at":"2026-12-24T10:00:00Z","recording_timezone":"Asia/Kolkata","consent":true}
+{"family_member_id":"f 1","source_language":"auto","recorded_at":"2026-12-24T 10:00:00Z","recording_timezone":"Asia/Kolkata","consent":true}
 ```
 
 Returns 202:
 
 ```json
-{"message_id":"m1","job_id":"j1","state":"queued"}
+{"message_id":"m 1","job_id":"j 1","state":"queued"}
 ```
 
 `GET /api/messages/{id}` returns 200 with the current review document. Before transcription, text fields are null, dates are empty and `review_state` is `processing`. Example after processing:
 
 ```json
-{"id":"m1","family_member_id":"f1","direction":"outbound","reply_to_card_id":null,"reply_to_message_id":null,"recorded_at":"2026-12-24T10:00:00Z","recording_timezone":"Asia/Kolkata","revision":1,"review_state":"needs_review","transcript":"I will call Friday.","source_language":"en-IN","target_language":"hi-IN","target_text":"मैं शुक्रवार को फ़ोन करूँगा।","back_translation":"I will call on Friday.","back_translation_language":"en-IN","dates":[{"id":"d1","source_quote":"Friday","candidate_dates":["2026-12-25"],"resolved_date":null,"status":"pending"}],"original_asset_id":"a1","translated_asset_id":null}
+{"id":"m 1","family_member_id":"f 1","direction":"outbound","reply_to_card_id":null,"reply_to_message_id":null,"recorded_at":"2026-12-24T 10:00:00Z","recording_timezone":"Asia/Kolkata","revision":1,"review_state":"needs_review","transcript":"I will call Friday.","source_language":"en-IN","target_language":"hi-IN","target_text":"मैं शुक्रवार को फ़ोन करूँगा।","back_translation":"I will call on Friday.","back_translation_language":"en-IN","dates":[{"id":"d 1","source_quote":"Friday","candidate_dates":["2026-12-25"],"resolved_date":null,"status":"pending"}],"original_asset_id":"a 1","translated_asset_id":null}
 ```
 
 `GET /api/family/{id}/messages?limit=20&cursor=...` → 200 `{"items":[],"next_cursor":null}`; items have the message shape above.
@@ -222,7 +228,7 @@ Returns 202:
 ```
 
 ```json
-{"message_id":"m1","revision":2,"job_id":"j2","state":"queued"}
+{"message_id":"m 1","revision":2,"job_id":"j 2","state":"queued"}
 ```
 
 Allow exactly one of `transcript`, `target_text`, or a pair of `recorded_at` and `recording_timezone` per edit, plus the required current `revision`. Source edits regenerate target text and back-translation; target edits regenerate back-translation; metadata edits regenerate date candidates and review. An inbound source edit regenerates its translation and topics. Conflicting revisions return 409. Reject edits while a processing job is active. Editing a shared message revokes all existing cards for it and invalidates its generated audio; it must be reviewed and shared again. Jobs check the current revision before committing output. Incoming original transcripts remain recoverable in the audit history and are deleted with the message.
@@ -234,7 +240,7 @@ Allow exactly one of `transcript`, `target_text`, or a pair of `recorded_at` and
 ```
 
 ```json
-{"id":"d1","message_id":"m1","revision":1,"source_quote":"Friday","candidate_dates":["2026-12-25"],"status":"confirmed","resolved_date":"2026-12-25"}
+{"id":"d 1","message_id":"m 1","revision":1,"source_quote":"Friday","candidate_dates":["2026-12-25"],"status":"confirmed","resolved_date":"2026-12-25"}
 ```
 
 Alternatively send `{"revision":1,"status":"unresolved","resolved_date":null}`. A confirmed date must be a valid date but may differ from candidates; record the sender's selection and time. Updating a date decision does not change the text revision. Pending date decisions block outbound approval; an inbound topic may remain undated while its date is pending.
@@ -246,7 +252,7 @@ Alternatively send `{"revision":1,"status":"unresolved","resolved_date":null}`. 
 ```
 
 ```json
-{"message_id":"m1","revision":1,"job_id":"j3","state":"queued"}
+{"message_id":"m 1","revision":1,"job_id":"j 3","state":"queued"}
 ```
 
 Reject missing/stale back-translations or pending date decisions. TTS failure leaves the message unshareable. Inbound replies need no TTS approval; they are translated for the sender's review.
@@ -256,35 +262,35 @@ Reject missing/stale back-translations or pending date decisions. TTS failure le
 `POST /api/messages/{id}/cards` with `{"revision":1}` → 201:
 
 ```json
-{"id":"c1","message_id":"m1","expires_at":"2026-12-31T10:00:00Z","share_url":"https://example.invalid/card#TOKEN"}
+{"id":"c 1","message_id":"m 1","expires_at":"2026-12-31T 10:00:00Z","share_url":"https://example.invalid/card#TOKEN"}
 ```
 
 Expiry is seven days after creation. Replace the example host with the configured frontend origin. Return the raw token only inside the immediate creation response's `share_url`; persist its hash on the card. Card creation is the exception to ordinary response replay: repeating the same `Idempotency-Key` and identical payload atomically revokes the earlier card for that key and issues a new card with a new token, returning 201 with the same response shape and a fresh `id`, expiry and `share_url`. A changed payload still returns `IDEMPOTENCY_CONFLICT`. Serialize concurrent requests for the same actor/key so only the latest issued card remains active; the client serializes creation retries and uses the latest response. If a response is lost, another retry rotates the card again; never attempt to recover a previous raw token. The replay record may reference the latest card ID, actor, route, request fingerprint and timestamps, but must never contain `share_url`, raw tokens or a response body containing either. This also applies to logs, traces and error reports. `GET /api/card` with `X-Card-Token` → 200:
 
 ```json
-{"card_id":"c1","message_id":"m1","sender_name":"Sample sender","language":"hi-IN","original_asset_id":"a1","translated_asset_id":"a2","translated_text":"मैं शुक्रवार को फ़ोन करूँगा।","expires_at":"2026-12-31T10:00:00Z"}
+{"card_id":"c 1","message_id":"m 1","sender_name":"Sample sender","language":"hi-IN","original_asset_id":"a 1","translated_asset_id":"a 2","translated_text":"मैं शुक्रवार को फ़ोन करूँगा।","expires_at":"2026-12-31T 10:00:00Z"}
 ```
 
 `POST /api/card/replies` uses the same multipart fields as upload, but metadata contains only:
 
 ```json
-{"recorded_at":"2026-12-24T11:00:00Z","recording_timezone":"Asia/Kolkata","consent":true}
+{"recorded_at":"2026-12-24T 11:00:00Z","recording_timezone":"Asia/Kolkata","consent":true}
 ```
 
 Returns 202:
 
 ```json
-{"message_id":"m2","reply_to_card_id":"c1","reply_to_message_id":"m1","job_id":"j4","state":"queued"}
+{"message_id":"m 2","reply_to_card_id":"c 1","reply_to_message_id":"m 1","job_id":"j 4","state":"queued"}
 ```
 
-Limit card access to its displayed outbound assets and submission/job status of its replies; never return the owner's timeline or topics. `GET /api/media/{asset_id}` streams the stored audio with its actual content type and range support. Accept either sender auth or a card token, validate access on every request and disallow unrelated assets. `DELETE /api/cards/{id}` revokes immediately and returns 204. `DELETE /api/messages/{id}` returns 202 `{"job_id":"j5","state":"queued"}`; hide the data immediately, then delete storage assets through the cleanup job. Report cleanup failure through that job rather than claiming deletion completed.
+Limit card access to its displayed outbound assets and submission/job status of its replies; never return the owner's timeline or topics. `GET /api/media/{asset_id}` streams the stored audio with its actual content type and range support. Accept either sender auth or a card token, validate access on every request and disallow unrelated assets. `DELETE /api/cards/{id}` revokes immediately and returns 204. `DELETE /api/messages/{id}` returns 202 `{"job_id":"j 5","state":"queued"}`; hide the data immediately, then delete storage assets through the cleanup job. Report cleanup failure through that job rather than claiming deletion completed.
 
 ### Family topics
 
 `GET /api/family/{id}/topics?status=open&limit=20&cursor=...` → 200; `status` accepts `open`, `closed`, or `all`:
 
 ```json
-{"items":[{"id":"t1","family_member_id":"f1","source_message_id":"m2","source_revision":1,"source_quote":"मेरा स्कैन शुक्रवार को है।","quote_translation":"My scan is on Friday.","quote_translation_language":"en-IN","title":"Scan","question":"How did the scan go?","date_expression_id":"d2","resolved_date":null,"date_status":"pending","status":"open","revision":1}],"next_cursor":null}
+{"items":[{"id":"t 1","family_member_id":"f 1","source_message_id":"m 2","source_revision":1,"source_quote":"मेरा स्कैन शुक्रवार को है।","quote_translation":"My scan is on Friday.","quote_translation_language":"en-IN","title":"Scan","question":"How did the scan go?","date_expression_id":"d 2","resolved_date":null,"date_status":"pending","status":"open","revision":1}],"next_cursor":null}
 ```
 
 `PATCH /api/topics/{id}` edits only the title and/or question:
@@ -300,12 +306,12 @@ Return 200 with the full topic object above and `revision` incremented. Source I
 `GET /api/jobs/{id}` → 200:
 
 ```json
-{"id":"j1","message_id":"m1","kind":"outbound_review","state":"running","stage":"back_translate","attempt":1,"error":null}
+{"id":"j 1","message_id":"m 1","kind":"outbound_review","state":"running","stage":"back_translate","attempt":1,"error":null}
 ```
 
 Kinds: `outbound_review`, `outbound_audio`, `inbound_reply`, `delete_message`. States: `queued → running → succeeded` or `queued/running → failed`. Terminal jobs never return to running. Stages: `queued`, `normalize`, `transcribe`, `translate`, `back_translate`, `extract_dates`, `extract_topics`, `verify_quotes`, `synthesize`, `delete_assets`, `complete`. Only relevant stages run for each kind. A succeeded job reports `stage:complete`; a failed job retains the failing stage. `attempt` starts at 1 and increments across explicit retries. Extraction failures are visible failed inbound jobs even if translation already succeeded; retry resumes extraction without retranscribing. Message review states: `processing`, `needs_review`, `generating_audio`, `ready`, `failed`, `deleting`. Outbound review success gives `needs_review`; approved audio success gives `ready`; inbound translation success gives `needs_review`. Errors set `failed` and retain recoverable inputs. Deletion success removes the message but retains a non-content job receipt.
 
-A card can poll only jobs created through that card's reply endpoint and receives the job shape with no transcript. `POST /api/jobs/{id}/retry` accepts `{}` and returns 202 `{"job_id":"j6","retry_of":"j1","state":"queued"}`. Sender owners may retry failed jobs; cards may retry only their own failed reply jobs while valid. Retry reuses completed stages of the same message revision; changed input requires a new review. Enforce one active job per message/kind/revision and idempotent stage writes. All mutation POSTs require a UUID `Idempotency-Key`: identical requests replay their response except card creation, which revokes and reissues as specified above; a reused key with a changed payload returns 409. Persist replay records for 24 hours, scoped to actor and route. Never store raw tokens or `share_url` in replay records; persist only non-secret replay metadata for card creation. Authenticate and validate current access before any replay or rotation, including card expiry/revocation checks. Rotation behavior applies while the key record is retained; a key reused after retention is treated as a new request.
+A card can poll only jobs created through that card's reply endpoint and receives the job shape with no transcript. `POST /api/jobs/{id}/retry` accepts `{}` and returns 202 `{"job_id":"j 6","retry_of":"j 1","state":"queued"}`. Sender owners may retry failed jobs; cards may retry only their own failed reply jobs while valid. Retry reuses completed stages of the same message revision; changed input requires a new review. Enforce one active job per message/kind/revision and idempotent stage writes. All mutation POSTs require a UUID `Idempotency-Key`: identical requests replay their response except card creation, which revokes and reissues as specified above; a reused key with a changed payload returns 409. Persist replay records for 24 hours, scoped to actor and route. Never store raw tokens or `share_url` in replay records; persist only non-secret replay metadata for card creation. Authenticate and validate current access before any replay or rotation, including card expiry/revocation checks. Rotation behavior applies while the key record is retained; a key reused after retention is treated as a new request.
 
 Every error uses this envelope, including FastAPI validation errors:
 
@@ -333,23 +339,23 @@ A failed job uses the same error object in its `error` field. Never return provi
 
 Only transient provider, storage, rate-limit, interrupted-worker and timeout errors have `retryable:true`; edits or reauthentication resolve other errors. Invalid extracted quotes are dropped and counted in the job report; do not turn them into invented suggestions. Invalid structured provider output fails the extraction stage visibly, with the original reply still accessible.
 
-## Agent execution rules and phase gates
+## Original phase gates and current verification
 
-Phase 1 is a **Hindi-only hard gate**. Verify English/Hinglish capture, both Hindi translation directions, pinned model IDs, selected voices, back-translation, quote translation and structured topic extraction using real APIs. Also generate, play and obtain fluent-speaker sign-off for every fixed Hindi instruction prompt. If a required Hindi language/model or prompt fails, lacks credentials or lacks a reviewer, **stop implementation after documenting the blocker**: stage, model/language or prompt asset, request ID if applicable, sanitized error and reproducible command. Report to the user; never substitute simulated output. A failed Hindi automated check or missing Hindi reviewer sign-off keeps this gate closed.
+The original phase 1 was a **Hindi-only hard gate** (already passed for its approved artifacts). Verify English/Hinglish capture, both Hindi translation directions, pinned model IDs, selected voices, back-translation, quote translation and structured topic extraction using real APIs. Also generate, play and obtain fluent-speaker sign-off for every fixed Hindi instruction prompt. If a required Hindi language/model or prompt fails, lacks credentials or lacks a reviewer, **stop implementation after documenting the blocker**: stage, model/language or prompt asset, request ID if applicable, sanitized error and reproducible command. Report to the user; never substitute simulated output. A failed Hindi automated check or missing Hindi reviewer sign-off keeps this gate closed.
 
-Tamil is optional and starts only after the complete Hindi flow passes phases 1–5, including deployed checks and human review. Record a separate Tamil enablement gate covering the same pipeline, prompt assets and fluent review. A Tamil failure, unavailable model or missing Tamil reviewer blocks only Tamil: report it, leave Tamil disabled and continue maintaining or submitting the passed Hindi flow. Required Hindi tests do not require Tamil credentials, assets or sign-off.
+The owner has since expanded the implementation scope to all eleven shared model languages. The earlier Tamil-only optional rollout is superseded. Track integration evidence for every enabled language, and track fluent-speaker review separately without treating machine-generated localization as human approval. See `docs/multilingual-chat.md` for current evidence and release limitations.
 
-Never use silent mocks, invented evaluation outcomes or fake live demo data. Unit tests may use explicitly named fixtures/test doubles to exercise errors and access rules, but they do not satisfy real integration gates. Any seeded data must have `is_seed:true` in its fixture metadata and a visible **Sample data** label in the UI and video. Required Hindi integration tests fail rather than skip when credentials or required fixtures are missing. Optional Tamil tests run as a separate explicitly requested suite; missing Tamil prerequisites fail that suite and block Tamil alone. Never print secrets in reports.
+Never use silent mocks, invented evaluation outcomes or fake live demo data. Unit tests and explicitly labelled browser contract stubs can exercise isolated controls or error states, but they do not satisfy real integration gates. Any seeded message data must have `is_seed:true` in its fixture metadata and a visible **Sample data** label in the UI and video. Real integration tests fail rather than skip when credentials or required fixtures are missing. The eleven-language provider and API/worker suites are separate from native-speaker review. Never print secrets or private capability links in reports.
 
-Phase-one and phase-two test commands are implemented. The authenticated phase-two tests require real Supabase configuration; missing prerequisites fail explicitly. Card/thread lifecycle checks are implemented in `tests/acceptance/test_cards.py`, and the browser family loop is covered by the expanded `sender.spec.ts`. The older phase-three/four filenames below remain target interfaces; use the actual commands in `docs/family-loop.md`. Phase-five deployed/evaluation checks remain future work. `pytest` runs from `backend/`; `npm` commands run from `frontend/`. Tests must exit nonzero on failure and save actual evidence in `docs/verification/`. Human checks are additional gates, never replaced by invented assertions.
+The table below preserves the original five-phase plan. Current multilingual commands and evidence are recorded in [the multilingual guide](docs/multilingual-chat.md); historical plan filenames are not a claim that every listed test exists. Phase-one and phase-two test commands are implemented. The authenticated phase-two tests require real Supabase configuration; missing prerequisites fail explicitly. Card/thread lifecycle checks are implemented in `tests/acceptance/test_cards.py`, and the browser family loop is covered by the expanded `sender.spec.ts`. The older phase-three/four filenames below remain target interfaces; use the actual commands in `docs/family-loop.md`. Phase-five deployed/evaluation checks remain future work. `pytest` runs from `backend/`; `npm` commands run from `frontend/`. Tests must exit nonzero on failure and save actual evidence in `docs/verification/`. Human checks are additional gates, never replaced by invented assertions.
 
 | Phase | Deliverable | Required runnable acceptance checks |
 | --- | --- | --- |
 | 1 | Pinned provider configuration and real audio pipeline | `python -m pytest tests/integration/test_sarvam_gate.py -m live --strict-markers` — real English/Hinglish STT, both Hindi translation directions, back-translation, quote translation, TTS and grounded JSON extraction; FFprobe verifies outputs. Include fixed Hindi prompt asset/manifest/playback tests and Hindi fluent-reviewer sign-off. Stop on any required Hindi failure. |
-| 2 | Sender auth, upload, dates and reviewed back-translation | `python -m pytest tests/acceptance/test_sender.py` — real local Supabase auth/database/storage, ownership denial, edit invalidation, ambiguous dates, approval and idempotency. `npm run test:e2e -- sender.spec.ts` exercises the review UI against a real configured pipeline. |
-| 3 | Voice-led cards and correctly linked replies | `python -m pytest tests/acceptance/test_cards.py` — expiry/revocation including media, secret-free card replay records and revoke/reissue retries, reply foreign keys, MIME/duration rejection and range playback. `npm run test:e2e -- recipient.spec.ts` tests play/record/retry/send, denied mic and network errors, sessionStorage reload recovery, full-link controls before address-bar cleanup, copy/handoff and storage-failure fallback. |
-| 4 | Verified Family Thread and lifecycle API | `python -m pytest tests/acceptance/test_topics.py` — substring rejection, original quote plus read-only quote translation and its AI label, revision invalidation, confirmed-only dates, list/edit/close/reopen, source deletion and ownership. `npm run test:e2e -- thread.spec.ts` verifies source access and manual closure. |
-| 5 | Deployed flow, evaluation and recovery | `python -m pytest tests/integration/test_deployed_flow.py -m live --strict-markers` and `npm run test:e2e -- deployed.spec.ts` — real two-way flow, retries, worker interruption and asset cleanup against a dedicated test account. Publish the 20-case report and complete the human accessibility/usability checks. |
+| 2 | Sender auth, upload, dates and reviewed back-translation | `python -m pytest tests/acceptance/test_sender.py` — real local Supabase auth/database/storage, ownership denial, edit invalidation, ambiguous dates, approval and idempotency. `npm run test:e 2e -- sender.spec.ts` exercises the review UI against a real configured pipeline. |
+| 3 | Voice-led cards and correctly linked replies | `python -m pytest tests/acceptance/test_cards.py` — expiry/revocation including media, secret-free card replay records and revoke/reissue retries, reply foreign keys, MIME/duration rejection and range playback. `npm run test:e 2e -- recipient.spec.ts` tests play/record/retry/send, denied mic and network errors, sessionStorage reload recovery, full-link controls before address-bar cleanup, copy/handoff and storage-failure fallback. |
+| 4 | Verified Family Thread and lifecycle API | `python -m pytest tests/acceptance/test_topics.py` — substring rejection, original quote plus read-only quote translation and its AI label, revision invalidation, confirmed-only dates, list/edit/close/reopen, source deletion and ownership. `npm run test:e 2e -- thread.spec.ts` verifies source access and manual closure. |
+| 5 | Deployed flow, evaluation and recovery | `python -m pytest tests/integration/test_deployed_flow.py -m live --strict-markers` and `npm run test:e 2e -- deployed.spec.ts` — real two-way flow, retries, worker interruption and asset cleanup against a dedicated test account. Publish the 20-case report and complete the human accessibility/usability checks. |
 
 Use local Supabase for repeatable service tests; deployed checks use an isolated account and test namespace. Browser recording fixtures and synthetic test identities must be labelled. Chromium and WebKit automation complement manual Android Chrome and iPhone Safari checks; they do not certify those devices. Keep the five-day schedule as a target, not permission to bypass a gate.
 
@@ -385,7 +391,7 @@ Use consenting participants or clearly identified sample recordings. Do not expo
 
 ### Sarvam integration and submission checklist
 
-Planned integrations: **Saaras** for speech-to-text, **Sarvam Translate / Mayura** for translation, **Bulbul** for text-to-speech and **Sarvam 105B** for source-grounded candidate topics and follow-up questions. Verify the exact model IDs, language support, API access and pricing when building. Prism is outside the agreed MVP scope. Freeze the Hindi model configuration at the phase 1 gate; Hindi substitutions require a reported scope change and a repeated Hindi gate. Pin optional Tamil separately only after its enablement gate passes.
+Implemented provider integrations: **Saaras v 4** for speech-to-text, **Mayura v 1** for translation, **Bulbul v 4 Flash** for text-to-speech and **Sarvam 105B Conversations** for source-grounded candidate topics and follow-up questions. Exact model and voice IDs are pinned in `config/sarvam-models.json`. The current integration covers the eleven-language intersection, with human quality review tracked separately. Model or voice substitutions require fresh integration verification. Prism is outside this implementation.
 
 - [ ] Verify the current hackathon rules, dates, scoring criteria and submission requirements from the organizer; the checklist below is a plan, not a claim about official points.
 - [ ] Make meaningful commits on each of the five planned build days if required or useful, without fabricating activity.
@@ -397,9 +403,9 @@ Planned integrations: **Saaras** for speech-to-text, **Sarvam Translate / Mayura
 
 ## Local development
 
-**Windows local preview:** double-click [Start-BaatCheet.cmd](Start-BaatCheet.cmd), then open **http://localhost:3000**. The starter runs the frontend, API and worker independently of temporary chat terminals, supports IPv4/IPv6 localhost, and reuses an already-running instance. Use [Stop-BaatCheet.cmd](Stop-BaatCheet.cmd) to stop it. See [local preview instructions](docs/local-preview.md) and [verified startup results](docs/verification/local-launcher-results.md).
+**Windows local preview:** double-click [Start-BaatCheet.cmd](Start-BaatCheet.cmd), then open **http://localhost:3000**. The starter runs the frontend, API and worker independently of temporary chat terminals, supports IPv 4/IPv 6 localhost, and reuses an already-running instance. Use [Stop-BaatCheet.cmd](Stop-BaatCheet.cmd) to stop it. See [local preview instructions](docs/local-preview.md) and [verified startup results](docs/verification/local-launcher-results.md).
 
-Implemented now: the Next.js sender and Hindi recipient interfaces, private cards and replies, Family Thread, call preparation, durable deletion, authenticated FastAPI routes, PostgreSQL migrations, private Storage integration, worker, provider adapters, fixed Hindi prompts and verification tests. Follow [the sender setup guide](docs/sender-setup.md) to connect hosted Supabase and start the app. A new installation needs its own connection settings; the recorded sender and family-loop gates passed against the configured hosted test project.
+Implemented now: the responsive chat-style Next.js sender and eleven-language recipient interfaces, private cards and replies, Family Thread, call preparation, durable deletion, authenticated FastAPI routes, PostgreSQL migrations, private Storage integration, worker, provider adapters, fixed multilingual spoken instructions and verification tests. Follow [the sender setup guide](docs/sender-setup.md) to connect hosted Supabase and start the app. A new installation needs its own connection settings; the recorded sender and family-loop gates passed against the configured hosted test project.
 
 Prerequisites: Python 3.11+, FFmpeg and FFprobe on PATH, and a Sarvam API key. On Windows the CLI also discovers the ignored `.tools/ffmpeg/*/bin/` build used locally; otherwise set `FFMPEG_PATH` and `FFPROBE_PATH` in `.env`. Install the tools from the [FFmpeg download page](https://ffmpeg.org/download.html). Node.js and Docker/local Supabase are needed for later phases.
 
@@ -412,22 +418,22 @@ python -m venv .venv
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 # Add SARVAM_API_KEY to .env locally. Never commit it.
 Set-Location backend
-..\.venv\Scripts\python.exe -X utf8 -m pytest tests/unit -q
+..\.venv\Scripts\python.exe -X utf 8 -m pytest tests/unit -q
 ```
 
 Fresh real provider verification spends Sarvam credits and generates new samples, invalidating earlier human review:
 
 ```powershell
-..\.venv\Scripts\python.exe -X utf8 -m pytest tests/integration/test_sarvam_gate.py -m live --strict-markers -q
+..\.venv\Scripts\python.exe -X utf 8 -m pytest tests/integration/test_sarvam_gate.py -m live --strict-markers -q
 ```
 
-Until human approval is recorded, this command intentionally exits nonzero on the human-review gate. Open `.local/phase1/review.html` from the repository root to listen to the generated assets and compare source, transcript, translation and back-translation. The files are local sample data, not a deployed demo.
+Until human approval is recorded, this command intentionally exits nonzero on the human-review gate. Open `.local/phase 1/review.html` from the repository root to listen to the generated assets and compare source, transcript, translation and back-translation. The files are local sample data, not a deployed demo.
 
 After a fluent reviewer explicitly approves the exact generated artifacts, record their real details in `docs/verification/hindi-review.json` without modifying the artifact hashes. Validate without spending credits:
 
 ```powershell
-..\.venv\Scripts\python.exe -X utf8 -m app.verify --check-review
-..\.venv\Scripts\python.exe -X utf8 -m pytest tests/integration/test_sarvam_gate.py -m live --strict-markers --use-recorded-evidence -s
+..\.venv\Scripts\python.exe -X utf 8 -m app.verify --check-review
+..\.venv\Scripts\python.exe -X utf 8 -m pytest tests/integration/test_sarvam_gate.py -m live --strict-markers --use-recorded-evidence -s
 ```
 
 The latter explicitly checks recorded real-run evidence and human approval; it does not make fresh API calls. To rerun the providers, omit `--use-recorded-evidence` and review the newly generated output again. No reviewer approval is inferred from a technical test result.
@@ -446,7 +452,7 @@ Sarvam_Hackathon/
 │   └── tests/                        # Unit tests and explicit live Hindi gate
 ├── frontend/                         # Next.js app, browser tests and fixed Hindi prompts
 ├── docs/verification/                # Actual results and recorded human approval
-└── .local/phase1/                     # Ignored synthetic sample audio and local review page
+└── .local/phase 1/                     # Ignored synthetic sample audio and local review page
 ```
 
 ## Team

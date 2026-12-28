@@ -1,0 +1,50 @@
+{
+  "language": "mr-IN",
+  "review_status": "native_review_pending",
+  "generation": "Sarvam AI; fixed scripts, no per-visit synthesis",
+  "voice": "ishita_mr_conversational",
+  "prompts": [
+    {
+      "id": "listen",
+      "script": "नमस्कार. तुमच्या कुटुंबाचा संदेश ऐकण्यासाठी मोठ्या बटणावर दाबा.",
+      "duration_seconds": 5.05,
+      "sha256": "68b3608141710e80717d1e15b9b57cc475b56ee426d65164ed2b1c6c9e4a03e0"
+    },
+    {
+      "id": "ai_translation",
+      "script": "आता तुम्हाला तुमच्या भाषेत एआय-निर्मित भाषांतर ऐकू येईल. हा तुमच्या कुटुंबातील सदस्याचा खरा आवाज नाही.",
+      "duration_seconds": 7.991,
+      "sha256": "8b592403135d0df74fcb7a782f2ada396518e4ca1ded43d3473125111795f2f2"
+    },
+    {
+      "id": "recording_start",
+      "script": "आता तुमचा संदेश बोला. तुमचे काम झाल्यावर स्टॉप बटणावर दाबा.",
+      "duration_seconds": 5.219,
+      "sha256": "90fe17b7abd0cca5efe18453d6698df13e3971b22ed4d418135a6619872bb8ed"
+    },
+    {
+      "id": "recording_stop",
+      "script": "रेकॉर्डिंग थांबले आहे. आता तुमचा संदेश ऐका.",
+      "duration_seconds": 3.354,
+      "sha256": "73d55971269ff488ea7a4a0cfe830761f56bc0b60d8e2158db8d468fad162e0d"
+    },
+    {
+      "id": "review",
+      "script": "जर संदेश बरोबर वाटत असेल, तर सेंड दाबा. अन्यथा पुन्हा रेकॉर्ड करा निवडा.",
+      "duration_seconds": 5.919,
+      "sha256": "2b0eed210bfe0c35c2bed590b2b4d4298998ef0b6662c8fa7f7338f87b06d548"
+    },
+    {
+      "id": "send",
+      "script": "तुमचा संदेश पाठवला गेला आहे.",
+      "duration_seconds": 2.215,
+      "sha256": "eccccaf746e88b0f630d385daacf591625bb98ef50d971f1742b879cb49c1209"
+    },
+    {
+      "id": "permission",
+      "script": "संदेश रेकॉर्ड करण्यासाठी तुमच्या ब्राउझरमध्ये मायक्रोफोनला प्रवेश द्या.",
+      "duration_seconds": 4.954,
+      "sha256": "b342b28ae4fc062bd4e0774c8a53c28fb0727cc85ce3fd7699964ab00612cb56"
+    }
+  ]
+}

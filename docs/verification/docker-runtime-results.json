@@ -1,0 +1,27 @@
+{
+  "scope": "Observed local Linux Docker image build and constrained-runtime smoke checks. Not a Render cloud deployment and not a paid language-processing flow inside the container.",
+  "image_build": {"status": "passed", "disk_size_approx_gb": 1.9},
+  "limits": {"memory_mib": 512, "cpus": 0.1},
+  "runtime": {
+    "status": "passed",
+    "frontend_root_status": 200,
+    "api_health_status": 200,
+    "supervisor_healthz_status": 200,
+    "anonymous_family_status": 401,
+    "peak_memory_bytes": 421634048,
+    "peak_memory_mib": 402.1,
+    "idle_memory_mib": 273.4,
+    "oom_events": 0,
+    "oom_kill_events": 0
+  },
+  "initial_failure": {
+    "stage": "readiness",
+    "approx_elapsed_seconds": 60,
+    "peak_memory_mib": 287.6,
+    "oom": false,
+    "correction": "Allow 180-second startup grace and 15-second readiness probes under constrained CPU; rebuild and rerun passed."
+  },
+  "cleanup": "Owned test container stopped and removed.",
+  "cloud_deployment": "not_deployed",
+  "limits_of_evidence": "Local smoke checks do not establish Render memory suitability for real concurrent audio processing, cloud email delivery, or full public family-loop operation."
+}

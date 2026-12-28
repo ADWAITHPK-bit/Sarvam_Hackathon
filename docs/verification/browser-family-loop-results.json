@@ -1,0 +1,28 @@
+{
+  "status": "passed",
+  "scope": "Actual browser family loop against the persistent local app, hosted Supabase and pinned Sarvam APIs. Real MediaRecorder with explicitly synthetic speech and temporary accounts; no fabricated processing success.",
+  "elapsed_approx_minutes": 6.9,
+  "checks": [
+    "email-session authenticated sender",
+    "recording and explicit processing consent",
+    "editable transcript and refreshed back-translation",
+    "manual date decisions and renewed approval",
+    "original and AI bubble playback with single-player focus",
+    "saved-note reopening and mobile/desktop state preservation",
+    "offline recovery and private-card creation",
+    "no-login Hindi recipient playback",
+    "microphone-denied recovery and reply recording",
+    "inbound translation and grounded topics",
+    "stable topic editing, followed-up and reopen actions",
+    "call preparation and phone link (no real phone call)",
+    "card revocation",
+    "durable message/reply/audio deletion"
+  ],
+  "synthetic_cleanup": "Completed by actor-scoped test cleanup.",
+  "not_verified": [
+    "real email delivery",
+    "native-speaker accuracy across all eleven languages",
+    "physical phone/older-adult usability",
+    "public cloud deployment"
+  ]
+}

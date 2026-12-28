@@ -1,6 +1,6 @@
 # BaatCheet — Sharing, recipient replies and Family Thread
 
-This increment implements the six requested functional areas in the existing app. It keeps the current cream/green sender interface; final visual design and public deployment are separate work.
+This guide records the original six-area Hindi family-loop milestone. The current sender has since gained a dark chat interface and eleven-language integration; see [current UI](UI-UX-README.md) and [multilingual work](multilingual-chat.md). The verification figures below belong to the original milestone.
 
 ## Implemented journey
 
@@ -14,7 +14,7 @@ This increment implements the six requested functional areas in the existing app
 8. **Before calling** shows open topics and uncertain dates. An optional saved phone number enables a `tel:` link. It opens the device dialer; starting a call does not close topics.
 9. **Delete message** requires confirmation. It immediately hides the message/replies and revokes cards, then a worker removes associated private audio and database content. Cleanup progress and failed-cleanup retry are available, including after reloading the family workspace.
 
-The sender remains a responsive workflow page, not a finalized three-column chat design. Family Thread and sharing are functional sections below the main workflow. The recipient page is a separate Hindi route with no account controls or layout toggle.
+At this original milestone the sender was a responsive workflow page and the recipient used Hindi. These layout/language limitations have since been superseded by the [chat redesign and multilingual integration](multilingual-chat.md). The lifecycle and security descriptions below still apply.
 
 ## Setup
 
@@ -127,4 +127,4 @@ Do not rebuild the production output while testing that server. Browser traces a
 
 ## Still outside this increment
 
-Public deployment, real email delivery verification, Android/iPhone and older-adult human usability checks, the 20-case language-quality report, final visual redesign, optional Tamil and final demo/submission work remain separate. The automated synthetic examples do not certify translation accuracy or real-world accessibility.
+This historical milestone left visual redesign and languages beyond Hindi for later. The [current chat redesign and eleven-language integration](multilingual-chat.md) now implements those areas. Public deployment, real email delivery verification, Android/iPhone and older-adult human usability checks, native-speaker review, the 20-case language-quality report and final demo/submission work remain pending. Automated synthetic examples do not certify translation accuracy or real-world accessibility.

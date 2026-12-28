@@ -18,6 +18,7 @@ from app.capabilities import card_header, valid_card
 from app.dates import validate_recording
 from app.db import Asset, Card, DateRow, Family, JobRow, MessageRow, Replay, Topic, now
 from app.errors import AppError
+from app.languages import reply_languages
 from app.main import authenticated, db_session, enqueue, owned, replay, require_idle, require_revision, save_replay
 from app.schemas import CardCreateInput, CardInput, EmptyInput, FamilyInput, ReplyMetadata, TopicEdit, TopicState
 
@@ -79,7 +80,7 @@ def revoke_card(card_id: uuid.UUID, owner=Depends(authenticated), db=Depends(db_
 @router.get('/api/card')
 def read_card(x_card_token: str = Depends(card_header), db=Depends(db_session)):
     card, message = valid_card(db, x_card_token)
-    return {'card_id': str(card.id), 'message_id': str(message.id), 'sender_name': card.sender_name, 'language': 'hi-IN',
+    return {'card_id': str(card.id), 'message_id': str(message.id), 'sender_name': card.sender_name, 'language': message.payload['target_language'],
             'original_asset_id': message.payload['original_asset_id'], 'translated_asset_id': message.payload['translated_asset_id'],
             'translated_text': message.payload['target_text'], 'expires_at': card.expires_at.isoformat(), 'is_seed': message.payload.get('is_seed', False)}
 
@@ -115,7 +116,7 @@ async def submit_reply(request: Request, x_card_token: str = Depends(card_header
         reply_to_card_id=card.id, reply_to_message_id=parent.id, payload={
             'direction': 'inbound', 'reply_to_card_id': str(card.id), 'reply_to_message_id': str(parent.id),
             'recorded_at': body.recorded_at.isoformat(), 'recording_timezone': body.recording_timezone,
-            'received_at': now().isoformat(), 'source_language': 'hi-IN', 'target_language': 'en-IN', 'back_translation_language': 'hi-IN',
+            'received_at': now().isoformat(), **reply_languages(parent.payload),
             'original_asset_id': str(asset_id), 'translated_asset_id': None, 'transcript': None, 'target_text': None,
             'back_translation': None, 'is_seed': parent.payload.get('is_seed', False), 'consent_at': now().isoformat(), 'consent_version': 1, 'audit': []})
     try:
@@ -137,6 +138,7 @@ def topic_document(db, row):
         raise AppError('NOT_FOUND', 'This topic’s source has changed.', 404)
     date = db.get(DateRow, row.date_expression_id) if row.date_expression_id else None
     return {**row.payload, 'id': str(row.id), 'family_member_id': str(row.family_member_id), 'source_message_id': str(source.id),
+            'source_language': source.payload['source_language'],
             'source_revision': row.source_revision, 'revision': row.revision, 'status': row.status,
             'date_expression_id': str(date.id) if date else None, 'resolved_date': date.payload.get('resolved_date') if date else None,
             'date_status': date.payload['status'] if date else 'undated', 'recorded_at': source.payload['recorded_at'],
@@ -148,7 +150,7 @@ def topics(family_id: uuid.UUID, status: str = 'all', owner=Depends(authenticate
     owned(db, Family, family_id, owner)
     if status not in ['all', 'open', 'closed']:
         raise AppError('VALIDATION_ERROR', 'Choose open, closed or all topics.', 422)
-    query = select(Topic).where(Topic.family_member_id == family_id, Topic.owner_id == owner).order_by(Topic.created_at.desc())
+    query = select(Topic).where(Topic.family_member_id == family_id, Topic.owner_id == owner).order_by(Topic.created_at.desc(), Topic.id.desc())
     if status != 'all':
         query = query.where(Topic.status == status)
     result = []

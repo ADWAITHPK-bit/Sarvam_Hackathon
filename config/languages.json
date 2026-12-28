@@ -1,0 +1,13 @@
+[
+  {"code":"en-IN","name":"English","native":"English","locale":"en"},
+  {"code":"hi-IN","name":"Hindi","native":"हिंदी","locale":"hi"},
+  {"code":"bn-IN","name":"Bengali","native":"বাংলা","locale":"bn"},
+  {"code":"gu-IN","name":"Gujarati","native":"ગુજરાતી","locale":"gu"},
+  {"code":"kn-IN","name":"Kannada","native":"ಕನ್ನಡ","locale":"kn"},
+  {"code":"ml-IN","name":"Malayalam","native":"മലയാളം","locale":"ml"},
+  {"code":"mr-IN","name":"Marathi","native":"मराठी","locale":"mr"},
+  {"code":"od-IN","name":"Odia","native":"ଓଡ଼ିଆ","locale":"or"},
+  {"code":"pa-IN","name":"Punjabi","native":"ਪੰਜਾਬੀ","locale":"pa"},
+  {"code":"ta-IN","name":"Tamil","native":"தமிழ்","locale":"ta"},
+  {"code":"te-IN","name":"Telugu","native":"తెలుగు","locale":"te"}
+]

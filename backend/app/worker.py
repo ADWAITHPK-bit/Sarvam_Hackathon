@@ -145,7 +145,7 @@ def process(job_id, lease):
                         job, message = owned_job(db, job_id, lease)
                         message.payload = {**message.payload, "normalized_asset_id": str(normalized_id)}
                     checkpoint(job_id, lease, "transcribe")
-                    transcript = provider.transcribe(wav, "unknown", "codemix" if data["source_language"] == "auto" else "transcribe")
+                    transcript = provider.transcribe(wav, "unknown" if data['source_language'] == 'auto' else data['source_language'], "codemix" if data["source_language"] == "auto" else "transcribe")
                     if len(transcript) > 1000:
                         raise AppError("PROVIDER_OUTPUT_INVALID", "The transcript is too long. Record a shorter message.", 502)
                     data, *_ = checkpoint(job_id, lease, "translate", {"transcript": transcript})
@@ -158,10 +158,22 @@ def process(job_id, lease):
                     back = provider.translate(data["target_text"], data['target_language'], data['back_translation_language'], stage="back_translate")
                     data, *_ = checkpoint(job_id, lease, "extract_dates", {"back_translation": back})
                 found = candidates(data["transcript"], data["recorded_at"], data["recording_timezone"])
+                # Ground date phrases in every source language, without guessing dates.
+                checkpoint(job_id, lease, 'extract_dates')
+                for quote in provider.date_expressions(data['transcript']):
+                    if not any(d['source_quote'] in quote or quote in d['source_quote'] for d in found):
+                        found.append({'source_quote': quote, 'candidate_dates': [], 'resolved_date': None, 'status': 'pending'})
                 if kind == 'inbound_reply' and not data.get('extracted_topics'):
                     checkpoint(job_id, lease, 'extract_topics')
-                    extracted = provider.topics(data['transcript'], 'hi-IN')
+                    extracted = provider.topics(data['transcript'], data['source_language'], data['target_language'])
                     data, *_ = checkpoint(job_id, lease, 'verify_quotes', {'extracted_topics': extracted})
+                if kind == 'inbound_reply' and not data.get('translated_asset_id'):
+                    checkpoint(job_id, lease, 'synthesize')
+                    spoken = folder / 'reply-translation.wav'
+                    provider.speak(data['target_text'], spoken, data['target_language'])
+                    probe(spoken)
+                    spoken_id = store_generated(job_id, lease, owner, message_id, 'reply_translation', spoken.read_bytes(), 'audio/wav')
+                    data, *_ = checkpoint(job_id, lease, 'verify_quotes', {'translated_asset_id': str(spoken_id)})
                 with session() as db, db.begin():
                     job, message = owned_job(db, job_id, lease)
                     db.execute(delete(DateRow).where(DateRow.message_id == message.id))
@@ -191,7 +203,7 @@ def process(job_id, lease):
                     raise AppError("REVIEW_REQUIRED", "Approve the current message before generating audio.", 409)
                 checkpoint(job_id, lease, "synthesize")
                 output = folder / "translated.wav"
-                provider.speak(data["target_text"], output)
+                provider.speak(data["target_text"], output, data['target_language'])
                 probe(output)
                 asset_id = store_generated(job_id, lease, owner, message_id, 'translated', output.read_bytes(), 'audio/wav')
                 with session() as db, db.begin():

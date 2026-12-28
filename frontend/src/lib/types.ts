@@ -1,7 +1,9 @@
+import type { LanguageCode } from './languages';
 export type FamilyMember = {
-  id: string; name: string; relationship: string; native_language: "hi-IN";
+  id: string; name: string; relationship: string; native_language: LanguageCode;
   form_of_address: string; phone_number: string | null;
   open_topic_count?: number;
+  last_voice_note?: { transcript: string | null; recorded_at: string; is_seed: boolean } | null;
 };
 export type DateExpression = {
   id: string; source_quote: string; candidate_dates: string[];
@@ -26,6 +28,7 @@ export type Job = {
 
 export type VoiceCard = { id: string; expires_at: string; revoked_at?: string | null; share_url?: string };
 export type Topic = {
+  source_language?: string;
   id: string; title: string; question: string; source_quote: string; quote_translation: string;
   source_message_id: string; original_asset_id: string; recorded_at: string;
   revision: number; status: 'open' | 'closed'; close_reason?: string | null;

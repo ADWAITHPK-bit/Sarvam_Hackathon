@@ -1,0 +1,18 @@
+{
+  "scope": "Persistent Windows local preview only; no public deployment.",
+  "origin": "http://localhost:3000",
+  "status": "passed",
+  "checks": {
+    "website": 200,
+    "api": 200,
+    "configured": true,
+    "anonymousFamily": 401,
+    "ipv6": 200,
+    "freshHeartbeat": true,
+    "services": {
+      "frontend": true,
+      "api": true,
+      "worker": true
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "language": "kn-IN",
+  "review_status": "native_review_pending",
+  "generation": "Sarvam AI; fixed scripts, no per-visit synthesis",
+  "voice": "chaitra_kn_conversation",
+  "prompts": [
+    {
+      "id": "listen",
+      "script": "ನಮಸ್ಕಾರ. ನಿಮ್ಮ ಕುಟುಂಬದ ಸಂದೇಶವನ್ನು ಕೇಳಲು ದೊಡ್ಡ ಬಟನ್ ಒತ್ತಿ.",
+      "duration_seconds": 5.053,
+      "sha256": "fb850158b25a8acf9db7c05ea08b85698fa83b624d51bb75f52eb7795e1edada"
+    },
+    {
+      "id": "ai_translation",
+      "script": "ಈಗ ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಎಐ-ರಚಿತ ಅನುವಾದವನ್ನು ನೀವು ಕೇಳುತ್ತೀರಿ. ಇದು ನಿಮ್ಮ ಕುಟುಂಬದ ಸದಸ್ಯರ ನೈಜ ಧ್ವನಿಯಲ್ಲ.",
+      "duration_seconds": 9.03,
+      "sha256": "f92d04f512a5160b98d244f74921b8ef456615fed48d289b883ea1ed609f1457"
+    },
+    {
+      "id": "recording_start",
+      "script": "ಈಗ ನಿಮ್ಮ ಸಂದೇಶವನ್ನು ಮಾತನಾಡಿ. ಮುಗಿದಾಗ ನಿಲ್ಲಿಸುವ ಬಟನ್ ಒತ್ತಿ.",
+      "duration_seconds": 4.954,
+      "sha256": "a871c9b53b5ab31e7f738e03cb8a469be6c13249d327c5ded9e10f9cecf302f6"
+    },
+    {
+      "id": "recording_stop",
+      "script": "ರೆಕಾರ್ಡಿಂಗ್ ನಿಲ್ಲಿಸಲಾಗಿದೆ. ಈಗ ನಿಮ್ಮ ಸಂದೇಶವನ್ನು ಆಲಿಸಿ.",
+      "duration_seconds": 3.991,
+      "sha256": "2a8eb536e2b58242348928b60d9943bca04870bb9a1470013d06e0ee7570bdc6"
+    },
+    {
+      "id": "review",
+      "script": "ಸಂದೇಶವು ಸರಿಯಾಗಿ ಕೇಳಿಸಿದರೆ, ಕಳುಹಿಸಿ ಒತ್ತಿ. ಇಲ್ಲದಿದ್ದರೆ ಮತ್ತೆ ರೆಕಾರ್ಡ್ ಆಯ್ಕೆಮಾಡಿ.",
+      "duration_seconds": 6.118,
+      "sha256": "ce9e3b56e8ae3cc88fe0acbe88b5384c8a9209006a1258298ac3205a08d2a294"
+    },
+    {
+      "id": "send",
+      "script": "ನಿಮ್ಮ ಸಂದೇಶವನ್ನು ಕಳುಹಿಸಲಾಗಿದೆ.",
+      "duration_seconds": 2.555,
+      "sha256": "e451f90a5be3d79661e5d91d89413f91e120e0f7a17e9e7faae8184a290c591d"
+    },
+    {
+      "id": "permission",
+      "script": "ಸಂದೇಶವನ್ನು ರೆಕಾರ್ಡ್ ಮಾಡಲು ನಿಮ್ಮ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಮೈಕ್ರೊಫೋನ್ ಪ್ರವೇಶವನ್ನು ಅನುಮತಿಸಿ.",
+      "duration_seconds": 6.204,
+      "sha256": "14f81f7d50667d88cf0e304c8a9f2810a6148f28289fb191de7053facb0b6a4d"
+    }
+  ]
+}

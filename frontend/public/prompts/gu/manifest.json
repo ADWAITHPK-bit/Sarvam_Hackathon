@@ -1,0 +1,50 @@
+{
+  "language": "gu-IN",
+  "review_status": "native_review_pending",
+  "generation": "Sarvam AI; fixed scripts, no per-visit synthesis",
+  "voice": "pooja_gu_conversational",
+  "prompts": [
+    {
+      "id": "listen",
+      "script": "નમસ્તે. તમારા પરિવારનો સંદેશ સાંભળવા માટે મોટા બટન પર દબાવો.",
+      "duration_seconds": 5.493,
+      "sha256": "f521256b6be3b2663f6962eacc79101d2abf13c72e6e0ee6d959bb893274c653"
+    },
+    {
+      "id": "ai_translation",
+      "script": "હવે તમે તમારી ભાષામાં AI દ્વારા બનાવેલો અનુવાદ સાંભળશો. આ તમારા પરિવારના સભ્યનો અસલી અવાજ નથી.",
+      "duration_seconds": 9.041,
+      "sha256": "30a938238be4a7a99bf0240081f7026a2a13f5fad94f149e3c01f83691917bbf"
+    },
+    {
+      "id": "recording_start",
+      "script": "હવે તમારો સંદેશ બોલો. જ્યારે પૂરું થઈ જાય ત્યારે સ્ટોપ બટન દબાવો.",
+      "duration_seconds": 5.653,
+      "sha256": "0c3013b257a35cc4f9dfb6ca26c5a28a7675a4ef1f97b421d24bb2fb818b111c"
+    },
+    {
+      "id": "recording_stop",
+      "script": "રેકોર્ડિંગ બંધ થઈ ગયું છે. હવે તમારો સંદેશ સાંભળો.",
+      "duration_seconds": 4.153,
+      "sha256": "87146009ad1e887adf9cda82980fd36b908a4ca9fe8b81915cebe89cc34c1f3e"
+    },
+    {
+      "id": "review",
+      "script": "જો સંદેશ સાચો લાગે, તો સેન્ડ દબાવો. નહીંતર ફરીથી રેકોર્ડ કરો પસંદ કરો.",
+      "duration_seconds": 6.377,
+      "sha256": "48528a021a2df041d90a2e4d4c8ed8f75c1fd94db5e403c17ae6359ac72009f4"
+    },
+    {
+      "id": "send",
+      "script": "તમારો સંદેશ મોકલી દેવામાં આવ્યો છે.",
+      "duration_seconds": 2.732,
+      "sha256": "07db0c7b82f89835620916b3683383a6429a487c8eefcf01dbda797e31aec0ac"
+    },
+    {
+      "id": "permission",
+      "script": "સંદેશ રેકોર્ડ કરવા માટે તમારા બ્રાઉઝરમાં માઇક્રોફોન ઍક્સેસ ચાલુ કરો.",
+      "duration_seconds": 5.843,
+      "sha256": "d81e7e05eccf15643dc4919412e313e9bff58c4184acc2196ea64fee3166823d"
+    }
+  ]
+}

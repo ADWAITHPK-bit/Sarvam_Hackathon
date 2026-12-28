@@ -1,0 +1,50 @@
+{
+  "language": "ml-IN",
+  "review_status": "native_review_pending",
+  "generation": "Sarvam AI; fixed scripts, no per-visit synthesis",
+  "voice": "simran_hi_conversation",
+  "prompts": [
+    {
+      "id": "listen",
+      "script": "നമസ്കാരം. നിങ്ങളുടെ കുടുംബത്തിന്റെ സന്ദേശം കേൾക്കാൻ വലിയ ബട്ടൺ അമർത്തുക.",
+      "duration_seconds": 6.02,
+      "sha256": "6c6af01bd49827ffec93330bcd7adbfbcffb7606f5fb58572f4fb43c70906e24"
+    },
+    {
+      "id": "ai_translation",
+      "script": "നിങ്ങൾ ഇപ്പോൾ നിങ്ങളുടെ ഭാഷയിലുള്ള ഒരു AI വിവർത്തനം കേൾക്കും. ഇത് നിങ്ങളുടെ കുടുംബാംഗത്തിന്റെ യഥാർത്ഥ ശബ്ദമല്ല.",
+      "duration_seconds": 8.51,
+      "sha256": "2ae2c36fcbdbbae0fee1cefa6f865909339dab4ed236ad05d9f468524d27dc6a"
+    },
+    {
+      "id": "recording_start",
+      "script": "നിങ്ങളുടെ സന്ദേശം ഇപ്പോൾ പറയുക. പൂർത്തിയാകുമ്പോൾ സ്റ്റോപ്പ് ബട്ടൺ അമർത്തുക.",
+      "duration_seconds": 6.197,
+      "sha256": "355d7f55e1ce4457ce41745426dac2b3d2286f63107834ab3d99c066977d682c"
+    },
+    {
+      "id": "recording_stop",
+      "script": "റെക്കോർഡിംഗ് നിർത്തി. ഇപ്പോൾ നിങ്ങളുടെ സന്ദേശം ശ്രദ്ധിക്കുക.",
+      "duration_seconds": 4.599,
+      "sha256": "7e614a3ba91fb655fb8f866d22e52c96a828394e907cf256d3c8522f9b1ca3a5"
+    },
+    {
+      "id": "review",
+      "script": "സന്ദേശം ശരിയാണെന്ന് തോന്നിയാൽ സെൻഡ് അമർത്തുക. അല്ലെങ്കിൽ വീണ്ടും റെക്കോർഡ് ചെയ്യുക തിരഞ്ഞെടുക്കുക.",
+      "duration_seconds": 6.908,
+      "sha256": "d0fd1a815efaacba4b5c89a6d6d124d0c9b0b5ebca0422020fc0b0affd0ce428"
+    },
+    {
+      "id": "send",
+      "script": "നിങ്ങളുടെ സന്ദേശം അയച്ചു.",
+      "duration_seconds": 2.193,
+      "sha256": "51c263bb8e27789942a7c7bdbb4cc94fd0a780cc55e2776917606a7db7bb9ab5"
+    },
+    {
+      "id": "permission",
+      "script": "സന്ദേശം റെക്കോർഡ് ചെയ്യാൻ ബ്രൗസറിൽ മൈക്രോഫോൺ ആക്സസ് അനുവദിക്കുക.",
+      "duration_seconds": 5.664,
+      "sha256": "18925b0809e1851e5a0719d67d9d166da9b14bb01e899ad9a178b19b3e0be58c"
+    }
+  ]
+}

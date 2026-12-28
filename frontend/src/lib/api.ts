@@ -1,6 +1,8 @@
 import { supabase } from "./supabase";
 
-const base = process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:8000";
+// Public deployments use the same origin. A local development override remains
+// available without putting a private backend address in the browser bundle.
+const base = process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
 
 export class ApiError extends Error {
   constructor(public code: string, message: string, public retryable = false) { super(message); }

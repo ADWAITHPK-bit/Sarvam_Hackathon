@@ -1,0 +1,977 @@
+{
+  "scope": "Actual pinned Sarvam API calls; synthetic dated garden messages; audio files decoded locally. This is integration evidence, not native-speaker accuracy validation.",
+  "results": [
+    {
+      "language": "en-IN",
+      "sample": "Synthetic speech; not a real family message",
+      "human_quality_review": "pending",
+      "status": "passed",
+      "translation": true,
+      "back_translation": true,
+      "tts": true,
+      "stt": true,
+      "reply_translation": true,
+      "reply_back_translation": true,
+      "reply_tts": true,
+      "grounded_dates": true,
+      "grounded_topics": true,
+      "source_quote_count": 1,
+      "events": [
+        {
+          "stage": "synthesize",
+          "model": "bulbul:v4-flash",
+          "status": "passed",
+          "elapsed_ms": 1828,
+          "request_id": "20261227_69e3c457-ee5f-4bb3-b300-32f1b83327a3"
+        },
+        {
+          "stage": "transcribe",
+          "model": "saaras:v4",
+          "status": "passed",
+          "elapsed_ms": 500,
+          "request_id": "20261227_b7211a66-59ac-415e-8fa3-83b6c0f34885"
+        },
+        {
+          "stage": "synthesize",
+          "model": "bulbul:v4-flash",
+          "status": "passed",
+          "elapsed_ms": 640,
+          "request_id": "20261227_0b669fa7-cb69-4b9f-a211-04a98bd14d63"
+        },
+        {
+          "stage": "extract_dates",
+          "model": "sarvam-105b-conversations",
+          "status": "passed",
+          "elapsed_ms": 422,
+          "request_id": null
+        },
+        {
+          "stage": "extract_topics",
+          "model": "sarvam-105b-conversations",
+          "status": "passed",
+          "elapsed_ms": 219,
+          "request_id": null
+        }
+      ],
+      "elapsed_seconds": 4.5
+    },
+    {
+      "language": "hi-IN",
+      "sample": "Synthetic speech; not a real family message",
+      "human_quality_review": "pending",
+      "status": "passed",
+      "translation": true,
+      "back_translation": true,
+      "tts": true,
+      "stt": true,
+      "reply_translation": true,
+      "reply_back_translation": true,
+      "reply_tts": true,
+      "grounded_dates": true,
+      "grounded_topics": true,
+      "source_quote_count": 2,
+      "events": [
+        {
+          "stage": "translate",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 1000,
+          "request_id": "20261227_ccd98013-38a4-4903-b527-ac1aeae79ce4"
+        },
+        {
+          "stage": "back_translate",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 812,
+          "request_id": "20261227_60c81044-4fcd-457e-96a3-ab28db41d89a"
+        },
+        {
+          "stage": "synthesize",
+          "model": "bulbul:v4-flash",
+          "status": "passed",
+          "elapsed_ms": 1344,
+          "request_id": "20261227_74be6f30-f076-47c2-86c5-0e8d07ed7b24"
+        },
+        {
+          "stage": "transcribe",
+          "model": "saaras:v4",
+          "status": "passed",
+          "elapsed_ms": 422,
+          "request_id": "20261227_e4648d58-4fc8-40c3-8671-847ce471f247"
+        },
+        {
+          "stage": "translate",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 750,
+          "request_id": "20261227_344543d9-636e-435b-9628-a8785518108a"
+        },
+        {
+          "stage": "back_translate",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 734,
+          "request_id": "20261227_8ceabca5-b1af-47fb-81e5-14ab43b99227"
+        },
+        {
+          "stage": "synthesize",
+          "model": "bulbul:v4-flash",
+          "status": "passed",
+          "elapsed_ms": 1313,
+          "request_id": "20261227_014d96d8-0494-4fbc-849e-e6f2e99acd59"
+        },
+        {
+          "stage": "extract_dates",
+          "model": "sarvam-105b-conversations",
+          "status": "passed",
+          "elapsed_ms": 140,
+          "request_id": null
+        },
+        {
+          "stage": "extract_topics",
+          "model": "sarvam-105b-conversations",
+          "status": "passed",
+          "elapsed_ms": 313,
+          "request_id": null
+        },
+        {
+          "stage": "quote_translation",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 687,
+          "request_id": "20261227_c6157f67-faff-45c3-b350-4ed3d6bf3599"
+        },
+        {
+          "stage": "quote_translation",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 610,
+          "request_id": "20261227_c0d8c318-2abe-4ec4-b78d-855643f0cd0f"
+        }
+      ],
+      "elapsed_seconds": 8.99
+    },
+    {
+      "language": "bn-IN",
+      "sample": "Synthetic speech; not a real family message",
+      "human_quality_review": "pending",
+      "status": "passed",
+      "translation": true,
+      "back_translation": true,
+      "tts": true,
+      "stt": true,
+      "reply_translation": true,
+      "reply_back_translation": true,
+      "reply_tts": true,
+      "grounded_dates": true,
+      "grounded_topics": true,
+      "source_quote_count": 1,
+      "events": [
+        {
+          "stage": "translate",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 1172,
+          "request_id": "20261227_39be7eb4-f564-44e5-abf6-8d60aa1b493f"
+        },
+        {
+          "stage": "back_translate",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 656,
+          "request_id": "20261227_ae8e7326-1ea2-4de6-a217-91316f16701d"
+        },
+        {
+          "stage": "synthesize",
+          "model": "bulbul:v4-flash",
+          "status": "passed",
+          "elapsed_ms": 1375,
+          "request_id": "20261227_9ba104a8-f37a-4896-98eb-1c35b73a9b61"
+        },
+        {
+          "stage": "transcribe",
+          "model": "saaras:v4",
+          "status": "passed",
+          "elapsed_ms": 422,
+          "request_id": "20261227_51f26efa-816f-4870-8070-6a27db6e33a2"
+        },
+        {
+          "stage": "translate",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 750,
+          "request_id": "20261227_be378eb2-cdfb-48f3-a9ad-7f46460bd75d"
+        },
+        {
+          "stage": "back_translate",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 750,
+          "request_id": "20261227_86bb025e-b34f-4155-8346-2414ded7bfb4"
+        },
+        {
+          "stage": "synthesize",
+          "model": "bulbul:v4-flash",
+          "status": "passed",
+          "elapsed_ms": 984,
+          "request_id": "20261227_c4c9ad0a-42aa-427b-8651-ea1fe7603287"
+        },
+        {
+          "stage": "extract_dates",
+          "model": "sarvam-105b-conversations",
+          "status": "passed",
+          "elapsed_ms": 156,
+          "request_id": null
+        },
+        {
+          "stage": "extract_topics",
+          "model": "sarvam-105b-conversations",
+          "status": "passed",
+          "elapsed_ms": 265,
+          "request_id": null
+        },
+        {
+          "stage": "quote_translation",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 594,
+          "request_id": "20261227_62217c81-633b-4dd5-aec7-fad9bdbe9c9d"
+        }
+      ],
+      "elapsed_seconds": 8.0
+    },
+    {
+      "language": "gu-IN",
+      "sample": "Synthetic speech; not a real family message",
+      "human_quality_review": "pending",
+      "status": "passed",
+      "translation": true,
+      "back_translation": true,
+      "tts": true,
+      "stt": true,
+      "reply_translation": true,
+      "reply_back_translation": true,
+      "reply_tts": true,
+      "grounded_dates": true,
+      "grounded_topics": true,
+      "source_quote_count": 1,
+      "events": [
+        {
+          "stage": "translate",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 860,
+          "request_id": "20261227_0784eb4a-9840-4c03-adac-2a2fb76b702f"
+        },
+        {
+          "stage": "back_translate",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 687,
+          "request_id": "20261227_733ebf17-370b-4bc4-bdc9-3930fb4b9223"
+        },
+        {
+          "stage": "synthesize",
+          "model": "bulbul:v4-flash",
+          "status": "passed",
+          "elapsed_ms": 1344,
+          "request_id": "20261227_be237e22-62b6-4e63-8e53-5fd2a042e1fb"
+        },
+        {
+          "stage": "transcribe",
+          "model": "saaras:v4",
+          "status": "passed",
+          "elapsed_ms": 454,
+          "request_id": "20261227_392c4fef-76f1-4ec0-b3f6-7e3af8157c39"
+        },
+        {
+          "stage": "translate",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 734,
+          "request_id": "20261227_c77ad099-cb9f-4a52-8f5c-2337b031aa19"
+        },
+        {
+          "stage": "back_translate",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 687,
+          "request_id": "20261227_5d249156-1e83-43a9-a3ce-60c4708bed9d"
+        },
+        {
+          "stage": "synthesize",
+          "model": "bulbul:v4-flash",
+          "status": "passed",
+          "elapsed_ms": 704,
+          "request_id": "20261227_d244d50c-b011-4561-8eb1-403baace32cd"
+        },
+        {
+          "stage": "extract_dates",
+          "model": "sarvam-105b-conversations",
+          "status": "passed",
+          "elapsed_ms": 125,
+          "request_id": null
+        },
+        {
+          "stage": "extract_topics",
+          "model": "sarvam-105b-conversations",
+          "status": "passed",
+          "elapsed_ms": 219,
+          "request_id": null
+        },
+        {
+          "stage": "quote_translation",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 938,
+          "request_id": "20261227_a23b78ad-e11d-46c5-a22b-52c381d3fdd6"
+        }
+      ],
+      "elapsed_seconds": 7.39
+    },
+    {
+      "language": "kn-IN",
+      "sample": "Synthetic speech; not a real family message",
+      "human_quality_review": "pending",
+      "status": "passed",
+      "translation": true,
+      "back_translation": true,
+      "tts": true,
+      "stt": true,
+      "reply_translation": true,
+      "reply_back_translation": true,
+      "reply_tts": true,
+      "grounded_dates": true,
+      "grounded_topics": true,
+      "source_quote_count": 2,
+      "events": [
+        {
+          "stage": "translate",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 781,
+          "request_id": "20261227_0f484c92-c67c-473c-be3a-97e1be41c01a"
+        },
+        {
+          "stage": "back_translate",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 656,
+          "request_id": "20261227_7db78c09-e0fe-42a3-9cbb-5cd09d8e19ca"
+        },
+        {
+          "stage": "synthesize",
+          "model": "bulbul:v4-flash",
+          "status": "passed",
+          "elapsed_ms": 4157,
+          "request_id": "20261227_3c98b7c5-fe1d-483c-a9e4-68b843189391"
+        },
+        {
+          "stage": "transcribe",
+          "model": "saaras:v4",
+          "status": "passed",
+          "elapsed_ms": 969,
+          "request_id": "20261227_da583e02-8fdb-479d-b9a4-286f1dc6146d"
+        },
+        {
+          "stage": "translate",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 734,
+          "request_id": "20261227_5a01119f-252f-45ae-9fa7-188d0956289e"
+        },
+        {
+          "stage": "back_translate",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 860,
+          "request_id": "20261227_d185a326-8623-44af-9918-d752b5e382a3"
+        },
+        {
+          "stage": "synthesize",
+          "model": "bulbul:v4-flash",
+          "status": "passed",
+          "elapsed_ms": 812,
+          "request_id": "20261227_4ae08d4a-0714-4e6e-bd0e-5157f2127a03"
+        },
+        {
+          "stage": "extract_dates",
+          "model": "sarvam-105b-conversations",
+          "status": "passed",
+          "elapsed_ms": 125,
+          "request_id": null
+        },
+        {
+          "stage": "extract_topics",
+          "model": "sarvam-105b-conversations",
+          "status": "passed",
+          "elapsed_ms": 312,
+          "request_id": null
+        },
+        {
+          "stage": "quote_translation",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 594,
+          "request_id": "20261227_49592ed8-4797-4a5a-8ce6-a76f10a83cd4"
+        },
+        {
+          "stage": "quote_translation",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 610,
+          "request_id": "20261227_3720da46-8553-467c-a62b-e0c59fe44ff9"
+        }
+      ],
+      "elapsed_seconds": 11.36
+    },
+    {
+      "language": "ml-IN",
+      "sample": "Synthetic speech; not a real family message",
+      "human_quality_review": "pending",
+      "status": "passed",
+      "translation": true,
+      "back_translation": true,
+      "tts": true,
+      "stt": true,
+      "reply_translation": true,
+      "reply_back_translation": true,
+      "reply_tts": true,
+      "grounded_dates": true,
+      "grounded_topics": true,
+      "source_quote_count": 2,
+      "events": [
+        {
+          "stage": "translate",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 766,
+          "request_id": "20261227_82618e18-4a92-4611-bd80-c50489b77303"
+        },
+        {
+          "stage": "back_translate",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 859,
+          "request_id": "20261227_8a88749d-4403-4f38-82f2-aa7ba42ef5cd"
+        },
+        {
+          "stage": "synthesize",
+          "model": "bulbul:v4-flash",
+          "status": "passed",
+          "elapsed_ms": 4516,
+          "request_id": "20261227_4a0c848d-19c5-4d5e-b0f1-f86bc5862b55"
+        },
+        {
+          "stage": "transcribe",
+          "model": "saaras:v4",
+          "status": "passed",
+          "elapsed_ms": 500,
+          "request_id": "20261227_1c666422-906d-47e7-9e06-57a078e38016"
+        },
+        {
+          "stage": "translate",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 750,
+          "request_id": "20261227_d50bd548-9033-4709-b71e-2cfad182e4da"
+        },
+        {
+          "stage": "back_translate",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 750,
+          "request_id": "20261227_ccad7ead-beac-47d7-80f8-c50b71630731"
+        },
+        {
+          "stage": "synthesize",
+          "model": "bulbul:v4-flash",
+          "status": "passed",
+          "elapsed_ms": 1062,
+          "request_id": "20261227_afaceac8-ce70-4765-8b48-138f6d3cbebe"
+        },
+        {
+          "stage": "extract_dates",
+          "model": "sarvam-105b-conversations",
+          "status": "passed",
+          "elapsed_ms": 125,
+          "request_id": null
+        },
+        {
+          "stage": "extract_topics",
+          "model": "sarvam-105b-conversations",
+          "status": "passed",
+          "elapsed_ms": 296,
+          "request_id": null
+        },
+        {
+          "stage": "quote_translation",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 579,
+          "request_id": "20261227_94ddd547-506e-43bc-b8a4-b03e94edd4f3"
+        },
+        {
+          "stage": "quote_translation",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 578,
+          "request_id": "20261227_1c7aa5cd-a453-48fa-84d8-f0b91336e926"
+        }
+      ],
+      "elapsed_seconds": 11.58
+    },
+    {
+      "language": "mr-IN",
+      "sample": "Synthetic speech; not a real family message",
+      "human_quality_review": "pending",
+      "status": "passed",
+      "translation": true,
+      "back_translation": true,
+      "tts": true,
+      "stt": true,
+      "reply_translation": true,
+      "reply_back_translation": true,
+      "reply_tts": true,
+      "grounded_dates": true,
+      "grounded_topics": true,
+      "source_quote_count": 1,
+      "events": [
+        {
+          "stage": "translate",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 6453,
+          "request_id": "20261227_51ab7e7e-cb5b-4394-8320-ba9616b85703"
+        },
+        {
+          "stage": "back_translate",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 641,
+          "request_id": "20261227_36fd973c-5aac-405b-af7e-a91dd65aa713"
+        },
+        {
+          "stage": "synthesize",
+          "model": "bulbul:v4-flash",
+          "status": "passed",
+          "elapsed_ms": 1265,
+          "request_id": "20261227_3d0a9c2b-2eb3-4505-b761-c6a50156a547"
+        },
+        {
+          "stage": "transcribe",
+          "model": "saaras:v4",
+          "status": "passed",
+          "elapsed_ms": 703,
+          "request_id": "20261227_ff37b128-dbcb-4997-85ca-080e6afe1078"
+        },
+        {
+          "stage": "translate",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 719,
+          "request_id": "20261227_82572529-3be4-4e51-b1f8-6325b032cb59"
+        },
+        {
+          "stage": "back_translate",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 734,
+          "request_id": "20261227_631158b8-ced7-4327-a446-09b9b5cc89b4"
+        },
+        {
+          "stage": "synthesize",
+          "model": "bulbul:v4-flash",
+          "status": "passed",
+          "elapsed_ms": 891,
+          "request_id": "20261227_03174e32-0ba6-4929-a8f3-2307d5fbf06c"
+        },
+        {
+          "stage": "extract_dates",
+          "model": "sarvam-105b-conversations",
+          "status": "passed",
+          "elapsed_ms": 94,
+          "request_id": null
+        },
+        {
+          "stage": "extract_topics",
+          "model": "sarvam-105b-conversations",
+          "status": "passed",
+          "elapsed_ms": 234,
+          "request_id": null
+        },
+        {
+          "stage": "quote_translation",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 1063,
+          "request_id": "20261227_7ca3e594-c509-47c2-a8fc-bb0c6b741484"
+        }
+      ],
+      "elapsed_seconds": 13.64
+    },
+    {
+      "language": "od-IN",
+      "sample": "Synthetic speech; not a real family message",
+      "human_quality_review": "pending",
+      "status": "passed",
+      "translation": true,
+      "back_translation": true,
+      "tts": true,
+      "stt": true,
+      "reply_translation": true,
+      "reply_back_translation": true,
+      "reply_tts": true,
+      "grounded_dates": true,
+      "grounded_topics": true,
+      "source_quote_count": 1,
+      "events": [
+        {
+          "stage": "translate",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 750,
+          "request_id": "20261227_dee37b2a-17a6-4b13-a9fc-8cab6d836049"
+        },
+        {
+          "stage": "back_translate",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 656,
+          "request_id": "20261227_59e47e5f-0b1d-4a40-b297-ca9b96c5201e"
+        },
+        {
+          "stage": "synthesize",
+          "model": "bulbul:v4-flash",
+          "status": "passed",
+          "elapsed_ms": 1188,
+          "request_id": "20261227_7d89121b-9ffd-4887-82d0-0b3a82a23dfa"
+        },
+        {
+          "stage": "transcribe",
+          "model": "saaras:v4",
+          "status": "passed",
+          "elapsed_ms": 500,
+          "request_id": "20261227_8a4bb902-968c-469c-a1d5-6ff7d236f3c2"
+        },
+        {
+          "stage": "translate",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 672,
+          "request_id": "20261227_9e4f4b32-8655-4e97-b77c-4dd1befdd945"
+        },
+        {
+          "stage": "back_translate",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 937,
+          "request_id": "20261227_7ee8da79-f178-4b04-bfd4-5653d876b3d6"
+        },
+        {
+          "stage": "synthesize",
+          "model": "bulbul:v4-flash",
+          "status": "passed",
+          "elapsed_ms": 781,
+          "request_id": "20261227_8130d55a-506f-41a3-b774-394ea00bc46c"
+        },
+        {
+          "stage": "extract_dates",
+          "model": "sarvam-105b-conversations",
+          "status": "passed",
+          "elapsed_ms": 109,
+          "request_id": null
+        },
+        {
+          "stage": "extract_topics",
+          "model": "sarvam-105b-conversations",
+          "status": "passed",
+          "elapsed_ms": 219,
+          "request_id": null
+        },
+        {
+          "stage": "quote_translation",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 687,
+          "request_id": "20261227_086fe2dd-6f99-42a8-9f02-8f8a5d6c962c"
+        }
+      ],
+      "elapsed_seconds": 7.22
+    },
+    {
+      "language": "pa-IN",
+      "sample": "Synthetic speech; not a real family message",
+      "human_quality_review": "pending",
+      "status": "passed",
+      "translation": true,
+      "back_translation": true,
+      "tts": true,
+      "stt": true,
+      "reply_translation": true,
+      "reply_back_translation": true,
+      "reply_tts": true,
+      "grounded_dates": true,
+      "grounded_topics": true,
+      "source_quote_count": 1,
+      "events": [
+        {
+          "stage": "translate",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 735,
+          "request_id": "20261227_bc2490c3-04a3-4975-8a91-1f6e69fd3fe0"
+        },
+        {
+          "stage": "back_translate",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 734,
+          "request_id": "20261227_fdf6b194-3703-4f94-b98c-9037fed41b52"
+        },
+        {
+          "stage": "synthesize",
+          "model": "bulbul:v4-flash",
+          "status": "passed",
+          "elapsed_ms": 953,
+          "request_id": "20261227_4e042f45-5085-4e22-bfcb-bfcc31d7ecf6"
+        },
+        {
+          "stage": "transcribe",
+          "model": "saaras:v4",
+          "status": "passed",
+          "elapsed_ms": 797,
+          "request_id": "20261227_4979a6ec-2193-4df1-9083-9d7fe89aea3e"
+        },
+        {
+          "stage": "translate",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 718,
+          "request_id": "20261227_3ec2c72b-f12f-49e3-bdff-963757d375b2"
+        },
+        {
+          "stage": "back_translate",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 719,
+          "request_id": "20261227_7fa63b33-24fb-4ac1-90f9-7b372619cdc0"
+        },
+        {
+          "stage": "synthesize",
+          "model": "bulbul:v4-flash",
+          "status": "passed",
+          "elapsed_ms": 766,
+          "request_id": "20261227_63923fad-f607-4901-9c8d-cce11c43d8fd"
+        },
+        {
+          "stage": "extract_dates",
+          "model": "sarvam-105b-conversations",
+          "status": "passed",
+          "elapsed_ms": 94,
+          "request_id": null
+        },
+        {
+          "stage": "extract_topics",
+          "model": "sarvam-105b-conversations",
+          "status": "passed",
+          "elapsed_ms": 235,
+          "request_id": null
+        },
+        {
+          "stage": "quote_translation",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 640,
+          "request_id": "20261227_437f2b38-4b72-480c-bd5d-423cb74017cc"
+        }
+      ],
+      "elapsed_seconds": 7.31
+    },
+    {
+      "language": "ta-IN",
+      "sample": "Synthetic speech; not a real family message",
+      "human_quality_review": "pending",
+      "status": "passed",
+      "translation": true,
+      "back_translation": true,
+      "tts": true,
+      "stt": true,
+      "reply_translation": true,
+      "reply_back_translation": true,
+      "reply_tts": true,
+      "grounded_dates": true,
+      "grounded_topics": true,
+      "source_quote_count": 1,
+      "events": [
+        {
+          "stage": "translate",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 750,
+          "request_id": "20261227_8c7f6c0b-070f-4ad4-be78-2dca7dda58e5"
+        },
+        {
+          "stage": "back_translate",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 735,
+          "request_id": "20261227_44e9db5b-e33e-4aa0-97f7-06be1483b7c8"
+        },
+        {
+          "stage": "synthesize",
+          "model": "bulbul:v4-flash",
+          "status": "passed",
+          "elapsed_ms": 984,
+          "request_id": "20261227_c9e67513-b8dd-4e4f-9426-9a0f2ad01586"
+        },
+        {
+          "stage": "transcribe",
+          "model": "saaras:v4",
+          "status": "passed",
+          "elapsed_ms": 312,
+          "request_id": "20261227_a939f619-bc09-4d9d-8549-620ff8861e62"
+        },
+        {
+          "stage": "translate",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 672,
+          "request_id": "20261227_937f2187-4481-4eb5-9435-0969eac94aee"
+        },
+        {
+          "stage": "back_translate",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 719,
+          "request_id": "20261227_4a9c52b8-a55c-4b05-b943-bbe6e5f3c807"
+        },
+        {
+          "stage": "synthesize",
+          "model": "bulbul:v4-flash",
+          "status": "passed",
+          "elapsed_ms": 781,
+          "request_id": "20261227_b2fd40fc-89ed-462a-abea-2cf16f8d1598"
+        },
+        {
+          "stage": "extract_dates",
+          "model": "sarvam-105b-conversations",
+          "status": "passed",
+          "elapsed_ms": 125,
+          "request_id": null
+        },
+        {
+          "stage": "extract_topics",
+          "model": "sarvam-105b-conversations",
+          "status": "passed",
+          "elapsed_ms": 265,
+          "request_id": null
+        },
+        {
+          "stage": "quote_translation",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 641,
+          "request_id": "20261227_cadbeecb-b874-42e9-aa96-015652932be3"
+        }
+      ],
+      "elapsed_seconds": 6.66
+    },
+    {
+      "language": "te-IN",
+      "sample": "Synthetic speech; not a real family message",
+      "human_quality_review": "pending",
+      "status": "passed",
+      "translation": true,
+      "back_translation": true,
+      "tts": true,
+      "stt": true,
+      "reply_translation": true,
+      "reply_back_translation": true,
+      "reply_tts": true,
+      "grounded_dates": true,
+      "grounded_topics": true,
+      "source_quote_count": 2,
+      "events": [
+        {
+          "stage": "translate",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 750,
+          "request_id": "20261227_af490d7f-31c3-4aba-9cdd-c234c0d868fd"
+        },
+        {
+          "stage": "back_translate",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 734,
+          "request_id": "20261227_29051858-33bc-4c27-bc90-4fa2abc49f33"
+        },
+        {
+          "stage": "synthesize",
+          "model": "bulbul:v4-flash",
+          "status": "passed",
+          "elapsed_ms": 1078,
+          "request_id": "20261227_4273c34d-eb8e-4719-8b95-832b39dc36f4"
+        },
+        {
+          "stage": "transcribe",
+          "model": "saaras:v4",
+          "status": "passed",
+          "elapsed_ms": 391,
+          "request_id": "20261227_48e62f7d-734f-4411-8bc4-bef9636999b4"
+        },
+        {
+          "stage": "translate",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 625,
+          "request_id": "20261227_dc5850ef-c4a5-4140-a310-9e09376db84d"
+        },
+        {
+          "stage": "back_translate",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 687,
+          "request_id": "20261227_224f63e9-f27a-424f-aa4c-5884aa860dcf"
+        },
+        {
+          "stage": "synthesize",
+          "model": "bulbul:v4-flash",
+          "status": "passed",
+          "elapsed_ms": 797,
+          "request_id": "20261227_86a3bbee-2b48-45d9-bd2a-f9ff07db1569"
+        },
+        {
+          "stage": "extract_dates",
+          "model": "sarvam-105b-conversations",
+          "status": "passed",
+          "elapsed_ms": 125,
+          "request_id": null
+        },
+        {
+          "stage": "extract_topics",
+          "model": "sarvam-105b-conversations",
+          "status": "passed",
+          "elapsed_ms": 328,
+          "request_id": null
+        },
+        {
+          "stage": "quote_translation",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 578,
+          "request_id": "20261227_2abdbccf-ecdc-4fcb-8f04-b78287c9393d"
+        },
+        {
+          "stage": "quote_translation",
+          "model": "mayura:v1",
+          "status": "passed",
+          "elapsed_ms": 687,
+          "request_id": "20261227_40a075c0-2bb7-41fd-b2eb-d8854e0208e1"
+        }
+      ],
+      "elapsed_seconds": 7.62
+    }
+  ]
+}

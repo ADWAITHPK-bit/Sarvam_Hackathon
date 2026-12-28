@@ -1,0 +1,50 @@
+{
+  "language": "bn-IN",
+  "review_status": "native_review_pending",
+  "generation": "Sarvam AI; fixed scripts, no per-visit synthesis",
+  "voice": "roopa_bn_conversational",
+  "prompts": [
+    {
+      "id": "listen",
+      "script": "নমস্কার। পরিবারের বার্তা শুনতে বড় বোতামটি চাপুন।",
+      "duration_seconds": 4.243,
+      "sha256": "ab2c222e9f04e3cf473e24172801668bf11fb682ba01a4a6069177de0532fd8d"
+    },
+    {
+      "id": "ai_translation",
+      "script": "আপনি এখন আপনার ভাষায় একটি এআই-তৈরি অনুবাদ শুনতে পাবেন। এটি আপনার পরিবারের সদস্যের আসল কণ্ঠ নয়।",
+      "duration_seconds": 8.874,
+      "sha256": "477c0a63047ccd0e6bb0e1a26f99914dfcb516f6406823295a3cbd7000ce0f2f"
+    },
+    {
+      "id": "recording_start",
+      "script": "এখন আপনার বার্তাটি বলুন। কাজ শেষ হলে স্টপ বোতামটি চাপুন।",
+      "duration_seconds": 5.138,
+      "sha256": "4bd1ffba3fe27de76519fb59028ea61669cfe529256bf28225f7e6932904a30d"
+    },
+    {
+      "id": "recording_stop",
+      "script": "রেকর্ডিং বন্ধ করা হয়েছে। এখন আপনার বার্তাটি শুনুন।",
+      "duration_seconds": 3.98,
+      "sha256": "e36e0473784e24c3378411f15c59becb47bb147c79646d912c5fd736144dd77e"
+    },
+    {
+      "id": "review",
+      "script": "বার্তাটি ঠিক শোনালে সেন্ড চাপুন। অন্যথায় আবার রেকর্ড করুন নির্বাচন করুন।",
+      "duration_seconds": 6.197,
+      "sha256": "73378991f722114f62b5466a28570ac77e932ac0300f0996892b2fe7ca69854d"
+    },
+    {
+      "id": "send",
+      "script": "আপনার বার্তা পাঠানো হয়েছে।",
+      "duration_seconds": 2.118,
+      "sha256": "6f3efa8d7034b4ea2492305ad33613ec45cc9f68d0e8e6ff8a788b01f7dd6c76"
+    },
+    {
+      "id": "permission",
+      "script": "বার্তা রেকর্ড করতে আপনার ব্রাউজারে মাইক্রোফোনে অ্যাক্সেস দিন।",
+      "duration_seconds": 4.87,
+      "sha256": "a7fc17f437173ea95b3dbbc9dd81e847dc2aa0c4dfa68fa41817fc125bd8d21d"
+    }
+  ]
+}

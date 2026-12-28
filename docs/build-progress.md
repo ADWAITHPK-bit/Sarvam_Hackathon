@@ -10,13 +10,21 @@ Only claim integrations verified by actual runs. The phase-one report records th
 4. Source-grounded Family Thread and manual follow-up.
 5. Deployed end-to-end checks, 20-case language evaluation and human usability review.
 
-Tamil is optional and begins only after the full Hindi flow passes. API success on synthetic speech is not proof of accuracy on family recordings.
+The original Hindi-first scope is now extended, at the owner’s request, to the eleven-language voice-to-voice intersection. See [current multilingual work](multilingual-chat.md). API success on synthetic speech is not proof of accuracy on family recordings.
+
+## Current chat and multilingual increment
+
+The sender now uses the requested dark chat layout with a family list, voice-note bubbles, three-panel review and Family Thread. The desktop presentation switch can show a centred phone frame while preserving the selected member and source language. Phone widths use one screen at a time. The recipient card has localized text and pre-generated spoken instructions for all eleven shared model languages.
+
+Verified so far: 64 unit checks, eleven real provider matrix cases, all eleven real authenticated API/worker language round trips, and 22 distinct browser checks, including the completed real family loop. Eleven of the browser checks explicitly stub recipient documents and load real static WAV assets. The Linux Docker image build and local 512 MiB/0.1 CPU smoke checks passed. The final real browser family-loop rerun passed in 6.9 minutes. The initial English API topic assertion and proxy-header assertion failures and their corrected reruns are preserved in the [verification record](verification/chat-multilingual-results.md).
+
+No public deployment, human language-quality certification, progress-post submission or earned points are claimed by this increment.
 
 ## 26 December — incremental sender improvement
 
 The previous submission covered recording and translation review. The new increment makes saved voice notes accessible below the main workflow on phones and desktop, with reopen/playback, status labels, loading/empty/error feedback, refresh/retry, and explicit protection for unsaved edits or recordings. TypeScript, the production build, and three browser checks passed, including the real-service synthetic sender flow. See [submission copy, verification and screenshots](submission-2026-12-26.md). No external submission or earned points are claimed by this entry.
 
-## Family-loop implementation
+## Earlier family-loop implementation
 
 Private card sharing, Hindi recipient replies, Family Thread, call preparation and deletion are implemented locally. Verification passed 38 unit checks, 2 hosted lifecycle checks and 3 browser checks; evidence is recorded in [the family-loop guide](family-loop.md). Public deployment and human evaluation remain separate.
 
