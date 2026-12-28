@@ -2,6 +2,18 @@
 
 Only claim integrations verified by actual runs. The phase-one report records the exact models, request IDs where supplied, timings, labelled synthetic samples and any failures. Human review remains a separate gate.
 
+## 28 December — public app and demo published
+
+- Live app: https://baatcheet-qeu0.onrender.com/
+- One-minute demo: https://baatcheet-qeu0.onrender.com/demo
+- Public checks: 24 distinct browser checks passed, including the real English–Hindi family loop with the cloud worker. Locale/error contracts include explicit stubs; eleven-language voice integration evidence comes from the earlier local matrix.
+- Supabase public sign-in URLs configured; password login and a real confirmation redirect verified without sending mail.
+- Demo: 60 seconds, 1080p, real app footage, original instrumental music, no people or narration. Native browser playback and MP4 byte-range support verified on the public site.
+- Hosting remains the existing Render Free and Supabase Free setup. No credit purchase or paid hosting resource was added.
+- README refreshed with reviewer links, setup steps, evidence and remaining work; older design contracts retained in [PROJECT-SPEC.md](../PROJECT-SPEC.md).
+
+See [public deployment evidence](verification/public-deployment.md). Physical-phone checks, native-speaker accuracy, older-adult usability and actual inbox delivery remain pending. Organizer review and awarded points are not verified here.
+
 ## Build sequence
 
 1. Hindi provider pipeline and fixed prompt review (phase one).
@@ -12,7 +24,7 @@ Only claim integrations verified by actual runs. The phase-one report records th
 
 The original Hindi-first scope is now extended, at the owner’s request, to the eleven-language voice-to-voice intersection. See [current multilingual work](multilingual-chat.md). API success on synthetic speech is not proof of accuracy on family recordings.
 
-## Current chat and multilingual increment
+## Earlier local chat and multilingual increment
 
 The sender now uses the requested dark chat layout with a family list, voice-note bubbles, three-panel review and Family Thread. The desktop presentation switch can show a centred phone frame while preserving the selected member and source language. Phone widths use one screen at a time. The recipient card has localized text and pre-generated spoken instructions for all eleven shared model languages.
 
@@ -28,11 +40,11 @@ The previous submission covered recording and translation review. The new increm
 
 Private card sharing, Hindi recipient replies, Family Thread, call preparation and deletion are implemented locally. Verification passed 38 unit checks, 2 hosted lifecycle checks and 3 browser checks; evidence is recorded in [the family-loop guide](family-loop.md). Public deployment and human evaluation remain separate.
 
-## Points to track — updated live rules
+## Historical scoring reference
 
-The live scoring page was revised after the original 100-point table. It now has no overall maximum; the old caps should not guide submission planning.
+The table below records the rules consulted during the earlier build. Confirm the current rules on the official page before relying on individual point values; organizer review determines awards.
 
-| Item | Current published points |
+| Item | Recorded points (historical) |
 | --- | --- |
 | Progress | Started 10 → Building 30 → Shipped 50; keep the latest stage total |
 | Sarvam products | 10 each for the first three genuinely used products, then 5 each |

@@ -78,4 +78,4 @@ All local implementation and deployment-package checks below are complete:
 
 ## Remaining release work
 
-Native-speaker review of all newly generated text/instructions and message accuracy, physical phone/browser testing, older-adult usability evaluation and public HTTPS deployment remain pending. The local launcher serves only this PC; it does not make a phone-accessible public website. Historical Hindi-only verification documents retain their original scope and are not evidence of multilingual usability.
+The app is now [publicly deployed over HTTPS](https://baatcheet-qeu0.onrender.com/) on Render Free; see [public verification](verification/public-deployment.md). Native-speaker review of newly generated text/instructions and message accuracy, physical phone testing and older-adult usability evaluation remain pending. The local launcher remains a separate PC-only development option. Historical Hindi-only verification documents retain their original scope and are not evidence of multilingual usability.
