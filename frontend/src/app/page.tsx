@@ -2,13 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
-import { Search, MessageCircle, Phone, PanelRight, Monitor, Smartphone, LockKeyhole, ArrowDown, ArrowLeft, ArrowRight, Check, CheckCheck, ChevronDown, CircleHelp, Clock3, Flower2, Globe2, Headphones, Heart, LoaderCircle, LogOut, Mic, Plus, RefreshCw, ShieldCheck, Square, Volume2, X } from "lucide-react";
+import { KeyRound, Search, MessageCircle, Phone, PanelRight, Monitor, Smartphone, LockKeyhole, ArrowDown, ArrowLeft, ArrowRight, Check, CheckCheck, ChevronDown, CircleHelp, Clock3, Flower2, Globe2, Headphones, Heart, LoaderCircle, LogOut, Mic, Plus, RefreshCw, ShieldCheck, Square, Volume2, X } from "lucide-react";
 import { language, languages } from "@/lib/languages";
 import { api, audioUrl } from "@/lib/api";
 import { configured, supabase } from "@/lib/supabase";
 import type { DateExpression, FamilyMember, Job, Message } from "@/lib/types";
 import { useRecorder } from "@/hooks/useRecorder";
 import { FamilyTools } from "@/components/FamilyTools";
+import { SignInDialog, PasswordDialog } from "@/components/SignInDialog";
 
 function errorText(error: unknown) { return error instanceof Error ? error.message : "Something went wrong. Please try again."; }
 const stages: Record<string, string> = {
@@ -29,6 +30,7 @@ export default function Home() {
   const [familyId, setFamilyId] = useState("");
   const [familyDialog, setFamilyDialog] = useState(false);
   const [authDialog, setAuthDialog] = useState(false);
+  const [passwordDialog, setPasswordDialog] = useState(false);
   const [message, setMessage] = useState<Message | null>(null);
   const [job, setJob] = useState<Job | null>(null);
   const [jobId, setJobId] = useState<string | null>(null);
@@ -99,7 +101,7 @@ export default function Home() {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_, next) => {
       setSession(next);
       if (next) setAuthDialog(false);
-      if (!next) { setFamilies([]); setFamilyId(""); setMessage(null); setJobId(null); setJob(null); setHistory([]); setHistoryError(""); setPendingNote(null); retryKeys.current.clear(); recorder.reset(); }
+      if (!next) { setPasswordDialog(false); setFamilies([]); setFamilyId(""); setMessage(null); setJobId(null); setJob(null); setHistory([]); setHistoryError(""); setPendingNote(null); retryKeys.current.clear(); recorder.reset(); }
     });
     return () => subscription.unsubscribe();
   // Recorder reset is stable; subscribe once rather than on every recording state change.
@@ -237,7 +239,7 @@ export default function Home() {
       {families.filter(f => `${f.name} ${f.relationship} ${language(f.native_language).name}`.toLowerCase().includes(search.toLowerCase())).map((family, i) => <button className={`person ${family.id === familyId ? 'selected' : ''}`} key={family.id} disabled={working || recorder.state === 'recording'} onClick={() => { if (family.id !== familyId && (dirty || recorder.recording)) { setError('Save your changes or choose New voice note before switching family.'); setMobileScreen('chat'); return; } if (family.id !== familyId) { newRecording(); setFamilyId(family.id); setHistory([]); } setMobileScreen('chat'); }}><span className={`avatar avatar-${i % 3}`}>{family.name.slice(0, 1).toUpperCase()}</span><span className="person-copy"><strong>{family.name}</strong><small>{family.relationship} · {language(family.native_language).native}</small><span className="person-preview"><Mic size={12}/> {(family.id === familyId ? history[0]?.transcript : family.last_voice_note?.transcript) || 'Start with a little hello'}</span></span><span className="person-end"><small>{(family.id === familyId ? history[0]?.recorded_at : family.last_voice_note?.recorded_at) ? new Date((family.id === familyId ? history[0]?.recorded_at : family.last_voice_note?.recorded_at)!).toLocaleDateString(undefined, { month:'short', day:'numeric' }) : ''}</small>{Boolean(family.open_topic_count) && <span className="unread-count">{family.open_topic_count}</span>}</span></button>)}
       {!families.length && <div className="people-empty"><span className="empty-icon"><Heart size={30}/></span><h2>Your people, closer.</h2><p>Voice notes that speak their language. Add your family to start a conversation.</p><button className="primary-button" onClick={() => session ? setFamilyDialog(true) : setAuthDialog(true)}><Plus size={16}/>{session ? 'Add your first person' : 'Sign in to get started'}</button></div>}
       {families.length > 0 && !families.some(f => `${f.name} ${f.relationship} ${language(f.native_language).name}`.toLowerCase().includes(search.toLowerCase())) && <p className="empty-search">No matching family members.</p>}
-      </div><div className="sidebar-bottom"><LockKeyhole size={13}/><span>Private recordings. Shared with your family.</span>{session && <button className="icon-button" aria-label="Sign out of BaatCheet" onClick={() => void supabase?.auth.signOut()}><LogOut size={16}/></button>}</div>
+      </div><div className="sidebar-bottom"><LockKeyhole size={13}/><span>Private recordings. Shared with your family.</span>{session && <button className="icon-button" aria-label="Password settings" onClick={() => setPasswordDialog(true)}><KeyRound size={16}/></button>}{session && <button className="icon-button" aria-label="Sign out of BaatCheet" onClick={() => void supabase?.auth.signOut()}><LogOut size={16}/></button>}</div>
     </aside>
     <section className="conversation">
       <header className="chat-header"><button className="icon-button mobile-back" aria-label="Back to chats" onClick={() => setMobileScreen('chats')}><ArrowLeft size={22}/></button><span className="avatar">{selected?.name.slice(0,1).toUpperCase() || <MessageCircle size={24}/>}</span><div className="chat-contact"><strong>{selected?.name || 'Your family space'}</strong><small>{selected ? `${selected.relationship} · ${language(selected.native_language).name} · ${language(selected.native_language).native}` : 'A familiar voice. In their language.'}</small></div><div className="chat-header-actions">{selected && <><button className="icon-button" aria-label="Call family member" onClick={() => document.getElementById('before-call')?.click()}><Phone size={20}/></button><button className="icon-button" aria-label="Show Family Thread" onClick={() => setMobileScreen('thread')}><PanelRight size={21}/></button></>}<button className="account-button" onClick={() => session ? void supabase?.auth.signOut() : setAuthDialog(true)}>{session ? 'Sign out' : 'Sign in'}</button></div></header>
@@ -295,7 +297,7 @@ export default function Home() {
       {session && selected ? <FamilyTools key={selected.id} family={selected} message={message} refresh={historyRefresh} disabled={working || recorder.state === 'recording'} onSource={id => { requestOpenNote({ id }); setMobileScreen('chat'); }} onDeleted={afterDeletion} onFamily={() => void loadFamilies()} onRefresh={() => setHistoryRefresh(v => v + 1)}/> : <div className="thread-intro"><span className="empty-icon"><Heart size={27}/></span><h2>Remember the little things.</h2><p>When your family replies, their open topics appear here. Pick up the conversation where you left off.</p><div className="thread-example"><span>HOW IT WORKS</span><p>“Ask about the garden.”</p><small>A suggested question, linked to their original voice note.</small></div><p className="thread-footnote"><ShieldCheck size={15}/> You decide what stays open.</p></div>}
     </aside>
     <div className="feedback-stack"><div id="app-feedback"/>{(error || recorder.error) && <div className="feedback-toast tool-error" role="alert"><span>{error || recorder.error}</span><button className="icon-button" aria-label="Dismiss recording error" onClick={() => { setError(''); if (recorder.error) recorder.reset(); }}><X size={16}/></button></div>}</div>
-    {authDialog && <AuthDialog onClose={() => setAuthDialog(false)}/>}
+    {authDialog && <SignInDialog onClose={() => setAuthDialog(false)}/>}{session && passwordDialog && <PasswordDialog onClose={() => setPasswordDialog(false)}/>}
     {pendingNote && <Modal title="Open this saved note?" onClose={() => setPendingNote(null)}><p>{dirty ? "Your text changes haven’t been saved. Opening a saved note will discard those changes." : "Your new recording hasn’t been submitted. Opening a saved note will discard that recording."} The saved note itself will stay unchanged.</p><div className="saved-note-confirm"><button className="secondary-button" onClick={() => setPendingNote(null)}>Keep working</button><button className="primary-button" onClick={() => void openSavedNote(pendingNote)}>Open saved note <ArrowRight size={16}/></button></div></Modal>}
     {familyDialog && <FamilyDialog onClose={() => setFamilyDialog(false)} onCreate={async body => {
       const result = await api<FamilyMember>("/api/family", { method: "POST", body: JSON.stringify(body) }, keyFor(`family:${JSON.stringify(body)}`));
@@ -346,17 +348,6 @@ function RecordingReference({ message, disabled, onSave }: { message: Message; d
   const [stamp, setStamp] = useState(message.recorded_at.slice(0, 16));
   const [zone, setZone] = useState(message.recording_timezone);
   return <details className="recording-reference"><summary>Recorded {new Date(message.recorded_at).toLocaleString()} · {message.recording_timezone} <span>Check reference time</span></summary><p>Date suggestions use the recording’s date and timezone. Correct the UTC time or timezone here if needed; this creates a new review version.</p><label>Recording time (UTC)<input type="datetime-local" value={stamp} disabled={disabled} onChange={e => setStamp(e.target.value)}/></label><label>Recording timezone<input value={zone} disabled={disabled} onChange={e => setZone(e.target.value)} placeholder="Asia/Kolkata"/></label><button className="secondary-button" disabled={disabled || !stamp || !zone} onClick={() => void onSave(`${stamp}:00Z`, zone)}>Save reference & review again</button></details>;
-}
-
-function AuthDialog({ onClose }: { onClose: () => void }) {
-  const [email, setEmail] = useState(""); const [code, setCode] = useState(""); const [sent, setSent] = useState(false);
-  const [busy, setBusy] = useState(false); const [error, setError] = useState("");
-  return <Modal title={configured ? "Your family space awaits." : "Connect your family space."} onClose={onClose}>
-    {!configured ? <div className="setup-details"><p>Sign-in, private recordings and saved reviews use Supabase. Add your project’s public settings in <code>frontend/.env.local</code>, and its server settings in the root <code>.env</code>.</p><p>The server also needs the database migration and a running processing worker. There’s no guest account or simulated message history.</p><p>See the setup guide in <code>docs/sender-setup.md</code>. Never put a secret or service-role key in frontend settings.</p></div> : <form onSubmit={async e => { e.preventDefault(); setBusy(true); setError(""); try {
-      if (!sent) { const { error } = await supabase!.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: new URL("/", window.location.origin).href } }); if (error) throw error; setSent(true); }
-      else { const { error } = await supabase!.auth.verifyOtp({ email, token: code, type: "email" }); if (error) throw error; onClose(); }
-    } catch (e) { setError(errorText(e)); } finally { setBusy(false); } }}><p>We’ll email you a sign-in link or a one-time code. Open the link on this computer, or enter the code below.</p>{sent && <p role="status">Check your email. If it contains a confirmation button, use that button to open BaatCheet. Enter a code here only if your email includes one.</p>}<label className="field-label">Email address<input type="email" autoComplete="email" required value={email} disabled={sent || busy} onChange={e => setEmail(e.target.value)}/></label>{sent && <label className="field-label">Email verification code<input inputMode="numeric" autoComplete="one-time-code" required minLength={6} maxLength={8} value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ""))}/></label>}{error && <p role="alert" className="field-error">{error}</p>}<button className="primary-button" disabled={busy}>{busy ? <LoaderCircle className="spin" size={16}/> : null}{sent ? "Open my space" : "Send sign-in email"}<ArrowRight size={16}/></button>{sent && <button type="button" className="text-button" disabled={busy} onClick={() => { setSent(false); setCode(""); }}>Use a different email / resend</button>}</form>}
-  </Modal>;
 }
 
 function FamilyDialog({ onClose, onCreate }: { onClose: () => void; onCreate: (value: Record<string, string | null>) => Promise<void> }) {

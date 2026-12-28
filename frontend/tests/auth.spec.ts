@@ -17,6 +17,7 @@ test('email-request contract stub: return to current app and explain link or cod
   const origin = new URL(page.url()).origin;
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   const dialog = page.getByRole('dialog');
+  await dialog.getByRole('tab', { name:'Email link', exact:true }).click();
   await dialog.getByLabel('Email address', { exact: true }).fill('baatcheet-email-contract@example.invalid');
   await dialog.getByRole('button', { name: 'Send sign-in email', exact: true }).click();
   await expect(dialog.getByRole('status')).toContainText('confirmation button');

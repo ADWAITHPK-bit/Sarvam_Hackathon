@@ -14,7 +14,7 @@ The visual style follows the supplied dark chat reference: neutral charcoal surf
 
 A signed-out desktop shows a welcome conversation and empty family list. Mobile starts with the empty chat list and a sign-in action. The microphone composer and add-member actions open the real sign-in dialog. No fake chat history or guest account is inserted.
 
-The dialog accepts an email address. Supabase sends a sign-in link or optional code according to the email template. Link requests return to the origin currently serving the app. The callback establishes the real session and removes credentials from the URL. The optional code field is for codes actually included in the email; no fixed test code is supplied.
+The dialog defaults to email/password sign-in, which sends no sign-in email. A key icon in the signed-in family list opens Password settings for the current account. A separate Email link tab uses the existing sign-in-link or optional-code flow, with a resend cooldown and clear email-limit feedback. See [free password testing](password-sign-in.md). Link requests return to the origin currently serving the app. The callback establishes the real session and removes credentials from the URL. The optional code field is for codes actually included in the email; no fixed test code is supplied.
 
 ## Family list and adding a member
 

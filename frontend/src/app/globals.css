@@ -25,3 +25,5 @@
 
 /* Portal output and the root error toast have separate React child owners. */
 #app-feedback{display:contents}
+
+.auth-methods{display:flex;gap:4px;padding:4px;border:1px solid #34454e;border-radius:10px;margin:20px 0;background:#161717}.auth-methods button{flex:1;min-height:42px;border:0;border-radius:7px;background:transparent;color:#aeb4b1}.auth-methods button[aria-selected=true]{background:#254332;color:#c8f9d9}.sidebar-bottom>span{min-width:0}

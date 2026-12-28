@@ -121,3 +121,7 @@ $env:BAATCHEET_ACCEPTANCE_ALLOW_TEST_USERS='1'
 ```
 
 Restart the worker before browser testing. The expanded `sender.spec.ts` now covers the recipient reply, Family Thread, call preparation, revocation and deletion as well as the original sender/mobile-saved-notes journey. Human email delivery, actual phone calls, device accessibility and translation accuracy remain separate checks.
+
+## Password login for repeat testing
+
+Password sign-in is the default and uses the same real Supabase sessions without requesting email. See [the local testing login and password setup](password-sign-in.md). The local provisioning script uses server credentials only and keeps its generated login in ignored `.local/test-signin.json`; no browser/admin bypass is exposed.

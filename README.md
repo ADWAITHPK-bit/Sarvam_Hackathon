@@ -8,6 +8,10 @@ BaatCheet helps family members stay connected across language and distance. A se
 **Status:** Dark chat-style sender redesign and eleven-language integration implemented locally. The sender has family chats, voice bubbles, three-panel review, a mobile/desktop presentation switch and a separate Family Thread. Recipient cards use the selected language for text and fixed spoken instructions. Provider and full authenticated API/worker checks passed across all eleven languages. The production build, 64 unit checks, 11 language API flows, 22 distinct browser checks and constrained Docker runtime verification passed locally. Public deployment and native-speaker/usability evaluation remain pending.
 **Repository:** [ADWAITHPK-bit/Sarvam_Hackathon](https://github.com/ADWAITHPK-bit/Sarvam_Hackathon) · No deployed app or demo video yet.
 
+## Sign in without repeated emails
+
+Choose **Password** in the sign-in dialog. For local testing, see [the free password sign-in guide](docs/password-sign-in.md); generated test credentials stay in an ignored, owner-readable local file. Signed-in users can set a password for their own account from Password settings.
+
 ## Free full-app deployment
 
 The Dockerfile, Render Free Blueprint and production supervisor prepare one public app containing the website, API and worker. Cloud account connection, service creation and public verification are still pending; no public app URL is claimed. Follow [the free deployment guide](docs/deployment.md). Free idle sleep also pauses the worker.
