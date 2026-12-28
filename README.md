@@ -7,6 +7,7 @@ BaatCheet helps family members stay connected across language and distance. A se
 **Hackathon track:** Call Family More
 **Status:** Dark chat-style sender redesign and eleven-language integration implemented locally. The sender has family chats, voice bubbles, three-panel review, a mobile/desktop presentation switch and a separate Family Thread. Recipient cards use the selected language for text and fixed spoken instructions. Provider and full authenticated API/worker checks passed across all eleven languages. The production build, 64 unit checks, 11 language API flows, 22 distinct browser checks and constrained Docker runtime verification passed locally. The app is publicly deployed on Render Free; public test results are recorded below. Native-speaker/usability evaluation remains pending.
 **Live app:** [baatcheet-qeu0.onrender.com](https://baatcheet-qeu0.onrender.com/) — Render Free, deployed 28 December 2026. HTTPS supports phone microphone permission. Public verification and remaining limitations are recorded in [the deployment report](docs/verification/public-deployment.md).
+**Demo video:** [Watch the 60-second demo](https://baatcheet-qeu0.onrender.com/demo) · [Download MP4](https://baatcheet-qeu0.onrender.com/demo/baatcheet-demo.mp4). Real app footage with sample data, original instrumental music and no narration.
 **Repository:** [ADWAITHPK-bit/Sarvam_Hackathon](https://github.com/ADWAITHPK-bit/Sarvam_Hackathon).
 
 ## Sign in without repeated emails
