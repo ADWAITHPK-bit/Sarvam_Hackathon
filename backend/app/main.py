@@ -20,12 +20,13 @@ from supabase import ClientOptions, create_client
 
 from app import storage
 from app.audio import AudioError, MAX_BYTES, probe
+from app.chat import MAX_PHOTO_BYTES, photo_type
 from app.config import load_settings
 from app.dates import validate_recording
 from app.db import Asset, Card, DateRow, Family, JobRow, MessageRow, Replay, Topic, now, session
 from app.errors import AppError
 from app.languages import outbound_languages
-from app.schemas import ApprovalInput, DateInput, EditInput, EmptyInput, FamilyInput, UploadMetadata
+from app.schemas import ApprovalInput, ChatInput, DateInput, EditInput, EmptyInput, FamilyInput, UploadMetadata
 
 
 @asynccontextmanager
@@ -178,7 +179,8 @@ def serialize_family(row, db=None):
         Topic.family_member_id == row.id, Topic.owner_id == row.owner_id, Topic.status == 'open',
         Topic.source_revision == MessageRow.revision, MessageRow.review_state != 'deleting')) if db else 0
     latest = db.scalar(select(MessageRow).where(MessageRow.family_member_id == row.id,
-        MessageRow.owner_id == row.owner_id, MessageRow.review_state != 'deleting').order_by(MessageRow.created_at.desc()).limit(1)) if db else None
+        MessageRow.owner_id == row.owner_id, MessageRow.review_state != 'deleting',
+        func.coalesce(MessageRow.payload['kind'].astext, 'voice') == 'voice').order_by(MessageRow.created_at.desc()).limit(1)) if db else None
     return {"id": str(row.id), 'open_topic_count': count,
             'last_voice_note': {'transcript': latest.payload.get('transcript'), 'recorded_at': latest.payload['recorded_at'], 'is_seed': latest.payload.get('is_seed',False)} if latest else None,
             **{key: getattr(row, key) for key in
@@ -281,9 +283,69 @@ def get_message(message_id: uuid.UUID, owner=Depends(authenticated), db=Depends(
 @app.get("/api/family/{family_id}/messages")
 def get_messages(family_id: uuid.UUID, owner=Depends(authenticated), db=Depends(db_session)):
     owned(db, Family, family_id, owner)
-    rows = db.scalars(select(MessageRow).where(MessageRow.family_member_id == family_id, MessageRow.owner_id == owner, MessageRow.review_state != 'deleting')
+    rows = db.scalars(select(MessageRow).where(MessageRow.family_member_id == family_id, MessageRow.owner_id == owner, MessageRow.review_state != 'deleting',
+                      func.coalesce(MessageRow.payload['kind'].astext, 'voice') == 'voice')
                       .order_by(MessageRow.created_at.desc()).limit(20)).all()
     return {"items": [serialize_message(db, row) for row in rows], "next_cursor": None}
+
+
+@app.get('/api/family/{family_id}/chat-items')
+def chat_items(family_id: uuid.UUID, owner=Depends(authenticated), db=Depends(db_session)):
+    owned(db, Family, family_id, owner)
+    rows = db.scalars(select(MessageRow).where(MessageRow.family_member_id == family_id,
+        MessageRow.owner_id == owner, MessageRow.review_state != 'deleting',
+        MessageRow.payload['kind'].astext.in_(['text', 'photo']))
+        .order_by(MessageRow.created_at.desc()).limit(50)).all()
+    return {'items': [serialize_message(db, row) for row in rows]}
+
+
+@app.post('/api/chat-items', status_code=201)
+async def send_chat_item(request: Request, owner=Depends(authenticated), db=Depends(db_session),
+                         idempotency_key: str | None = Header(default=None)):
+    form = await request.form(max_files=1, max_fields=1, max_part_size=MAX_PHOTO_BYTES)
+    if set(form.keys()) - {'metadata', 'photo'} or 'metadata' not in form:
+        raise AppError('VALIDATION_ERROR', 'Provide a message and optional photo.', 422)
+    try:
+        body = ChatInput.model_validate_json(form['metadata'])
+    except (ValidationError, TypeError):
+        raise AppError('VALIDATION_ERROR', 'Check the message details.', 422) from None
+    family = owned(db, Family, body.family_member_id, owner)
+    photo = form.get('photo')
+    data, mime = b'', None
+    if photo is not None:
+        if not hasattr(photo, 'read'):
+            raise AppError('VALIDATION_ERROR', 'Choose a photo file.', 422)
+        data = await photo.read(MAX_PHOTO_BYTES + 1)
+        await photo.close()
+        mime = photo_type(data)
+    if not body.text and not data:
+        raise AppError('VALIDATION_ERROR', 'Type a message or attach a photo.', 422)
+    previous, pending = replay(db, owner, '/api/chat-items', idempotency_key,
+        {**body.model_dump(mode='json'), 'photo_digest': hashlib.sha256(data).hexdigest()})
+    if previous:
+        return previous
+    message_id, asset_id = uuid.uuid4(), uuid.uuid4()
+    stamp = now().isoformat()
+    path = storage.upload(owner, message_id, asset_id, data, mime) if data else None
+    try:
+        row = MessageRow(id=message_id, owner_id=owner, family_member_id=body.family_member_id,
+            review_state='ready', payload={'kind': 'photo' if data else 'text', 'direction': 'outbound',
+            'text': body.text, 'recorded_at': stamp, 'received_at': stamp, 'is_seed': False,
+            'target_language': family.native_language,
+            'original_asset_id': str(asset_id) if data else None, 'translated_asset_id': None,
+            'approved_revision': 1, 'audit': []})
+        db.add(row); db.flush()
+        if data:
+            db.add(Asset(id=asset_id, owner_id=owner, message_id=message_id, path=path, content_type=mime))
+        result = serialize_message(db, row)
+        save_replay(db, owner, '/api/chat-items', pending, result)
+        db.commit()
+        return result
+    except Exception:
+        db.rollback()
+        if path:
+            storage.remove([path])
+        raise
 
 
 @app.patch("/api/messages/{message_id}", status_code=202)

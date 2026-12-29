@@ -14,6 +14,15 @@ class EmptyInput(StrictModel):
     pass
 
 
+class ChatInput(StrictModel):
+    family_member_id: UUID
+    text: str = Field(default="", max_length=2000)
+
+
+class CardTextReply(StrictModel):
+    text: str = Field(min_length=1, max_length=2000)
+
+
 class FamilyInput(StrictModel):
     name: str = Field(min_length=1, max_length=80)
     relationship: str = Field(min_length=1, max_length=40)

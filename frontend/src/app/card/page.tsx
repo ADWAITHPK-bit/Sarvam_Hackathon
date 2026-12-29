@@ -7,7 +7,7 @@ import { recipientCopy } from '@/lib/recipient-copy';
 import { language, languages } from '@/lib/languages';
 import type { Job } from '@/lib/types';
 
-type CardDocument = { card_id: string; sender_name: string; language: string; original_asset_id: string; translated_asset_id: string; is_seed: boolean };
+type CardDocument = { card_id: string; sender_name: string; language: string; original_asset_id: string; translated_asset_id: string; is_seed: boolean; kind?: 'text' | 'photo'; text?: string };
 type Step = 'ready' | 'playing' | 'reply' | 'preparing' | 'recording' | 'review' | 'sending' | 'sent';
 const TOKEN_KEY = 'baatcheet.cardToken';
 export default function RecipientCard() {
@@ -28,6 +28,11 @@ export default function RecipientCard() {
   const [feedback, setFeedback] = useState('');
   const [jobId, setJobId] = useState('');
   const [failedJob, setFailedJob] = useState('');
+  const [photoUrl, setPhotoUrl] = useState('');
+  const [replyText, setReplyText] = useState('');
+  const [textSent, setTextSent] = useState(false);
+  const [textSending, setTextSending] = useState(false);
+  const textKey = useRef('');
   const audio = useRef<HTMLAudioElement | null>(null);
   const playReject = useRef<(() => void) | null>(null);
   const generation = useRef(0);
@@ -75,6 +80,29 @@ export default function RecipientCard() {
   // Access errors clear the capability, never copy it into an error message.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
+  useEffect(() => {
+    let active = true;
+    let url = '';
+    setPhotoUrl('');
+    if (token && card?.kind === 'photo' && card.original_asset_id) {
+      cardRequest<string>(token, '/api/media/' + card.original_asset_id).then(value => {
+        url = value;
+        if (active) setPhotoUrl(value); else URL.revokeObjectURL(value);
+      }).catch(e => { if (active) handleError(e); });
+    }
+    return () => { active = false; if (url) URL.revokeObjectURL(url); };
+  // Access errors are handled by the same card error handler.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token, card?.kind, card?.original_asset_id]);
+  async function sendText() {
+    if (!replyText.trim() || textSending) return;
+    setTextSending(true); setError('');
+    try {
+      textKey.current ||= crypto.randomUUID();
+      await cardRequest(token, '/api/card/text-replies', { method: 'POST', body: JSON.stringify({ text: replyText.trim() }) }, textKey.current);
+      setTextSent(true); setReplyText(''); textKey.current = '';
+    } catch (e) { handleError(e); } finally { setTextSending(false); }
+  }
   useEffect(() => {
     if (!token || !jobId) return;
     let active = true; let timer: ReturnType<typeof setTimeout>;
@@ -155,7 +183,15 @@ export default function RecipientCard() {
       <h1>{card ? t.message.replace('{name}', card.sender_name) : t.opening}</h1>
       {feedback && <p role="status">{feedback}</p>}{error && <p className="recipient-error" role="alert">{error}</p>}
       {!card && <button className="recipient-secondary" onClick={() => { setError(''); cardRequest<CardDocument>(token, '/api/card').then(setCard).catch(handleError); }}>{t.retryOpen}</button>}
-      {card && step === 'ready' && <button className="recipient-primary" onClick={() => void playMessage()}><Play size={48} fill="currentColor"/> {t.play}</button>}
+      {card?.kind && <div className="recipient-text-message">
+        {card.kind === 'photo' && (photoUrl ? <img src={photoUrl} alt="Shared photo"/> : <p role="status">{t.loading}</p>)}
+        {card.text && <p>{card.text}</p>}
+        {textSent ? <p role="status">✓ {t.sent}</p> : <form onSubmit={e => { e.preventDefault(); void sendText(); }}>
+          <label>{t.reply}<textarea value={replyText} maxLength={2000} onChange={e => { setReplyText(e.target.value); textKey.current = ''; }}/></label>
+          <button className="recipient-primary" disabled={!replyText.trim() || textSending}><Send size={28}/> {t.send}</button>
+        </form>}
+      </div>}
+      {card && !card.kind && step === 'ready' && <button className="recipient-primary" onClick={() => void playMessage()}><Play size={48} fill="currentColor"/> {t.play}</button>}
       {step === 'playing' && <><p>{t.voices}</p><button className="recipient-primary" onClick={() => { if (paused) void audio.current?.play().then(() => setPaused(false)).catch(handleError); else { audio.current?.pause(); setPaused(true); } }}>{paused ? <Play size={46}/> : <Pause size={46}/>} {paused ? t.resume : t.pause}</button><button className="recipient-secondary" onClick={() => { stopAudio(); setStep('reply'); }}>{t.stopPlayback}</button></>}
       {step === 'reply' && <><label className="recipient-consent"><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)}/> {t.consent}</label><button className="recipient-primary" disabled={!consent} onClick={() => void startReply()}><Mic size={48}/> {t.reply}</button><div className="recipient-audio-choices"><button onClick={() => void playMessage('original')}>{t.original}</button><button onClick={() => void playMessage('translation')}>{t.translation}</button></div></>}
       {step === 'preparing' && <p role="status">{t.preparing}</p>}

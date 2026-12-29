@@ -10,6 +10,7 @@ import type { DateExpression, FamilyMember, Job, Message } from "@/lib/types";
 import { useRecorder } from "@/hooks/useRecorder";
 import { FamilyTools } from "@/components/FamilyTools";
 import { SignInDialog, PasswordDialog } from "@/components/SignInDialog";
+import { ChatComposer, ChatHistory } from "@/components/ChatMessages";
 
 function errorText(error: unknown) { return error instanceof Error ? error.message : "Something went wrong. Please try again."; }
 const stages: Record<string, string> = {
@@ -248,6 +249,7 @@ export default function Home() {
         {session && <><div className="conversation-day">{message ? new Date(message.recorded_at).toLocaleDateString(undefined, { month:'long', day:'numeric' }) : 'Your family conversation'}</div><p className="chat-privacy"><LockKeyhole size={12}/> Translation is AI-generated. Check the meaning before you share.</p></>}
         {!configured && <div className="setup-notice" role="status"><CircleHelp size={18}/><p>Connect Supabase to sign in and save voice notes. <button className="text-button" onClick={() => setAuthDialog(true)}>Connection details</button></p></div>}
 
+        {session && familyId && <ChatHistory familyId={familyId} refresh={historyRefresh} onRefresh={() => setHistoryRefresh(v => v + 1)}/>}
         {session && familyId && <SavedNotes items={history} familyName={selected?.name || 'your family'} activeId={message?.id} loading={historyLoading} error={historyError} disabled={working || recorder.state === 'recording'} onRefresh={() => setHistoryRefresh(v => v + 1)} onOpen={requestOpenNote}/>}
         <div className={`compose-column ${!session ? 'signed-out-compose' : ''}`}>
           {!message && <section className="panel recorder-panel"><div className="panel-heading"><div><p className="eyebrow">NEW VOICE MESSAGE</p><h2>Record a voice note</h2></div><span className="time-chip"><Clock3 size={13}/> Up to 30 sec</span></div>
@@ -291,7 +293,11 @@ export default function Home() {
         <div id="conversation-tools"/>
         </div>
       </main>
-      <footer className="chat-composer"><button className="icon-button" aria-label="Add family member" onClick={() => session ? setFamilyDialog(true) : setAuthDialog(true)}><Plus size={23}/></button><button className="composer-prompt" disabled={working || recorder.state === 'recording'} onClick={composeNote}><span>Send a little of your day…</span><small>{selected ? `${targetName} translation` : "11 languages available"}</small></button><button className="composer-mic" disabled={working || recorder.state === 'recording'} aria-label="Compose voice note" onClick={composeNote}><Mic size={23}/></button></footer>
+      {session && familyId ? <ChatComposer familyId={familyId} disabled={working || recorder.state === 'recording'} onSent={() => {
+        setHistoryRefresh(v => v + 1);
+        document.getElementById('compose')?.scrollTo({ top: 0, behavior: 'smooth' });
+      }} onVoice={composeNote}/> :
+        <footer className="chat-composer"><button className="icon-button" aria-label="Add family member" onClick={() => session ? setFamilyDialog(true) : setAuthDialog(true)}><Plus size={23}/></button><button className="composer-prompt" onClick={composeNote}><span>Send a little of your day…</span><small>11 languages available</small></button><button className="composer-mic" aria-label="Compose voice note" onClick={composeNote}><Mic size={23}/></button></footer>}
     </section>
     <aside className="thread-column"><header className="thread-header"><button className="icon-button mobile-back" aria-label="Back to conversation" onClick={() => setMobileScreen('chat')}><ArrowLeft size={22}/></button><Heart size={20}/><strong>Family Thread</strong><span>FOLLOW UP</span></header>
       {session && selected ? <FamilyTools key={selected.id} family={selected} message={message} refresh={historyRefresh} disabled={working || recorder.state === 'recording'} onSource={id => { requestOpenNote({ id }); setMobileScreen('chat'); }} onDeleted={afterDeletion} onFamily={() => void loadFamilies()} onRefresh={() => setHistoryRefresh(v => v + 1)}/> : <div className="thread-intro"><span className="empty-icon"><Heart size={27}/></span><h2>Remember the little things.</h2><p>When your family replies, their open topics appear here. Pick up the conversation where you left off.</p><div className="thread-example"><span>HOW IT WORKS</span><p>“Ask about the garden.”</p><small>A suggested question, linked to their original voice note.</small></div><p className="thread-footnote"><ShieldCheck size={15}/> You decide what stays open.</p></div>}

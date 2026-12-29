@@ -27,3 +27,25 @@
 #app-feedback{display:contents}
 
 .auth-methods{display:flex;gap:4px;padding:4px;border:1px solid #34454e;border-radius:10px;margin:20px 0;background:#161717}.auth-methods button{flex:1;min-height:42px;border:0;border-radius:7px;background:transparent;color:#aeb4b1}.auth-methods button[aria-selected=true]{background:#254332;color:#c8f9d9}.sidebar-bottom>span{min-width:0}
+.text-composer{display:block;padding:10px 18px;min-height:0}
+.text-composer form{display:flex;gap:10px;align-items:center}
+.chat-text-input{flex:1;min-width:0;border:1px solid #394440;border-radius:24px;padding:11px 16px;background:#2b2d2c;color:#fafafa;font:inherit;font-size:14px}
+.text-composer>small{display:block;color:#8b9b94;font-size:10px;margin:4px 0 0 40px}
+.composer-error{color:#ffb5a3;font-size:12px;margin:4px 0}
+.composer-preview{display:flex;align-items:center;gap:10px;padding:5px 0 10px;font-size:12px}
+.composer-preview img{width:60px;height:50px;object-fit:cover;border-radius:7px}
+.chat-items{display:flex;flex-direction:column;gap:10px;margin-bottom:24px}
+.chat-item{width:min(85%,440px);padding:10px 13px;border-radius:10px 0 10px 10px;background:#005c4b;margin-left:auto;overflow-wrap:anywhere}
+.chat-item.inbound{margin-left:0;background:#262828;border-radius:0 10px 10px 10px}
+.chat-item>p,.recipient-text-message>p{white-space:pre-wrap;line-height:1.5;margin:5px 0}
+.chat-photo,.recipient-text-message img{display:block;width:100%;max-height:320px;object-fit:contain;border-radius:8px;background:#182521}
+.chat-item-meta{display:flex;align-items:center;gap:9px;flex-wrap:wrap;font-size:10px;color:#a7c6b9;margin-top:8px}
+.chat-item-meta button{display:inline-flex;align-items:center;gap:4px;border:0;background:#ffffff0d;color:inherit;border-radius:12px;padding:4px 8px}
+.chat-share-dialog{background:#222625;color:#fafafa;border:1px solid #42504a;border-radius:16px;padding:22px;width:min(440px,92vw)}
+.chat-share-dialog::backdrop{background:#0009}
+.chat-share-dialog>button:first-child{float:right}
+.chat-share-dialog label,.recipient-text-message label{display:grid;gap:8px;margin:12px 0}
+.chat-share-dialog input,.recipient-text-message textarea{width:100%;background:#2b2d2c;color:inherit;border:1px solid #46564e;border-radius:8px;padding:10px}
+.chat-share-dialog>.primary-button,.chat-share-dialog>.tool-actions{margin-top:12px}
+.recipient-text-message textarea{min-height:90px}
+@container app (max-width:760px){.text-composer{padding:8px 10px}.chat-item{width:92%}}

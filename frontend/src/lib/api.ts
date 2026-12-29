@@ -26,12 +26,14 @@ export async function api<T>(path: string, init: RequestInit = {}, key?: string)
   return result.json() as Promise<T>;
 }
 
-export async function audioUrl(asset: string): Promise<string> {
+export async function mediaUrl(asset: string): Promise<string> {
   const { data } = await supabase!.auth.getSession();
   if (!data.session) throw new ApiError("AUTH_REQUIRED", "Sign in to hear this recording.");
   const response = await fetch(`${base}/api/media/${asset}`, {
     headers: { Authorization: `Bearer ${data.session.access_token}` }, cache: "no-store"
   });
-  if (!response.ok) throw new ApiError("PLAYBACK_FAILED", "We couldn’t load this audio. Please try again.", true);
+  if (!response.ok) throw new ApiError("PLAYBACK_FAILED", "We couldn’t load this media. Please try again.", true);
   return URL.createObjectURL(await response.blob());
 }
+
+export const audioUrl = mediaUrl;

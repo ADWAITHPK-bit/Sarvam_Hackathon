@@ -62,6 +62,14 @@ The demo uses a separate synthetic account and synthetic voice samples. Those de
 - Source-grounded Family Thread suggestions and manual topic lifecycle controls.
 - Call preparation, optional phone-number storage and durable message/reply/audio deletion.
 
+### Text and photo messages
+
+- Type a message in the chat composer or attach a JPEG, PNG or WebP photo up to 5 MB. A photo can include a caption. Drafts are kept while switching family members in the current session.
+- Send saves the message to that family conversation. Choose **Share** on the saved message to create a private, seven-day recipient link. Copy it, open the device share menu when available, or preview it. Reopen Share to revoke links.
+- Recipients can view the text or photo without signing in and send a text reply. Replies appear in the sender’s conversation after refresh. Delete removes the message and its associated links and replies.
+- Text and photos are shared as entered. This feature does not translate text, analyse photos, create audio or call Sarvam. It uses the existing Supabase storage and database quotas.
+- Verification for this revision includes 73 backend unit checks, a successful frontend production build and typecheck, and an isolated text/photo, private-card and typed-reply integration check. Temporary test records were removed. The Render service has automatic deployment disabled, so this revision needs a manual deployment to appear on the live site.
+
 ## Languages and Sarvam integrations
 
 The app enables **English, Hindi, Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil and Telugu**. Auto-detected/code-mixed speech is also available; Hinglish is not counted as a separate twelfth language.

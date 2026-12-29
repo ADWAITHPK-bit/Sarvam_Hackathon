@@ -20,7 +20,7 @@ from app.db import Asset, Card, DateRow, Family, JobRow, MessageRow, Replay, Top
 from app.errors import AppError
 from app.languages import reply_languages
 from app.main import authenticated, db_session, enqueue, owned, replay, require_idle, require_revision, save_replay
-from app.schemas import CardCreateInput, CardInput, EmptyInput, FamilyInput, ReplyMetadata, TopicEdit, TopicState
+from app.schemas import CardCreateInput, CardInput, CardTextReply, EmptyInput, FamilyInput, ReplyMetadata, TopicEdit, TopicState
 
 router = APIRouter()
 
@@ -46,7 +46,8 @@ def list_cards(message_id: uuid.UUID, owner=Depends(authenticated), db=Depends(d
 def create_card(message_id: uuid.UUID, body: CardCreateInput, owner=Depends(authenticated), db=Depends(db_session), idempotency_key: str | None = Header(default=None)):
     message = owned(db, MessageRow, message_id, owner, lock=True)
     require_revision(message, body.revision)
-    if message.payload.get('direction') != 'outbound' or message.review_state != 'ready' or message.payload.get('approved_revision') != message.revision or not message.payload.get('translated_asset_id'):
+    simple = message.payload.get('kind') in ['text', 'photo']
+    if message.payload.get('direction') != 'outbound' or message.review_state != 'ready' or message.payload.get('approved_revision') != message.revision or (not simple and not message.payload.get('translated_asset_id')):
         raise AppError('REVIEW_REQUIRED', 'Approve the current message and create its audio before sharing.', 409)
     route = f'/api/messages/{message_id}/cards'
     previous, pending = replay(db, owner, route, idempotency_key, body.model_dump())
@@ -80,9 +81,34 @@ def revoke_card(card_id: uuid.UUID, owner=Depends(authenticated), db=Depends(db_
 @router.get('/api/card')
 def read_card(x_card_token: str = Depends(card_header), db=Depends(db_session)):
     card, message = valid_card(db, x_card_token)
+    if message.payload.get('kind') in ['text', 'photo']:
+        return {'card_id': str(card.id), 'message_id': str(message.id), 'sender_name': card.sender_name,
+                'language': message.payload['target_language'], 'kind': message.payload['kind'],
+                'text': message.payload.get('text', ''), 'original_asset_id': message.payload.get('original_asset_id'),
+                'is_seed': message.payload.get('is_seed', False)}
     return {'card_id': str(card.id), 'message_id': str(message.id), 'sender_name': card.sender_name, 'language': message.payload['target_language'],
             'original_asset_id': message.payload['original_asset_id'], 'translated_asset_id': message.payload['translated_asset_id'],
             'translated_text': message.payload['target_text'], 'expires_at': card.expires_at.isoformat(), 'is_seed': message.payload.get('is_seed', False)}
+
+
+@router.post('/api/card/text-replies', status_code=201)
+def text_reply(body: CardTextReply, x_card_token: str = Depends(card_header),
+               idempotency_key: str | None = Header(default=None), db=Depends(db_session)):
+    card, parent = valid_card(db, x_card_token, lock=True)
+    previous, pending = replay(db, card.id, '/api/card/text-replies', idempotency_key, body.model_dump())
+    if previous:
+        return previous
+    stamp = now().isoformat()
+    row = MessageRow(owner_id=parent.owner_id, family_member_id=parent.family_member_id,
+        reply_to_card_id=card.id, reply_to_message_id=parent.id, review_state='ready',
+        payload={'kind': 'text', 'direction': 'inbound', 'text': body.text, 'recorded_at': stamp,
+                 'received_at': stamp, 'is_seed': parent.payload.get('is_seed', False),
+                 'original_asset_id': None, 'translated_asset_id': None})
+    db.add(row); db.flush()
+    result = {'id': str(row.id)}
+    save_replay(db, card.id, '/api/card/text-replies', pending, result)
+    db.commit()
+    return result
 
 
 @router.post('/api/card/replies', status_code=202)

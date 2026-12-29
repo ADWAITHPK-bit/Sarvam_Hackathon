@@ -27,6 +27,10 @@ export type Job = {
 };
 
 export type VoiceCard = { id: string; expires_at: string; revoked_at?: string | null; share_url?: string };
+export type ChatItem = {
+  id: string; kind: 'text' | 'photo'; direction: 'outbound' | 'inbound'; text: string;
+  original_asset_id: string | null; recorded_at: string; is_seed: boolean;
+};
 export type Topic = {
   source_language?: string;
   id: string; title: string; question: string; source_quote: string; quote_translation: string;
