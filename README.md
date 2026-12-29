@@ -99,6 +99,17 @@ Start with the [public demo](https://baatcheet-qeu0.onrender.com/demo), which ne
 
 The sender workspace requires a confirmed Supabase account. Choose **Sign in → Password** to avoid requesting an email for every test. Existing test credentials stay private; they are not included in this repository. See [password sign-in](docs/password-sign-in.md). Recipients need only a valid shared card link.
 
+### Judge access
+
+A separate reviewer workspace contains a synthetic family member, **Dadi (Sample)**, and a saved English-to-Hindi voice note. The note is labelled **Sample data**. The reviewer login is shared privately with judges by the team and is deliberately excluded from this public repository.
+
+1. Open the [live app](https://baatcheet-qeu0.onrender.com/).
+2. Choose **Sign in → Password**, then enter the privately supplied reviewer email and password. No email code is needed.
+3. Select **Dadi (Sample)** to open the saved note and play its original and translated audio. Use **Saved notes** to reopen it.
+4. To test recording or translation, allow microphone access on HTTPS and follow the consent and review steps. New processing uses the team's available Sarvam credits.
+
+The reviewer workspace is shared between judges, so changes may be visible to other reviewers. Please use synthetic content. If the free host is asleep, allow about a minute or longer for the first load. The [public demo](https://baatcheet-qeu0.onrender.com/demo) remains available without login.
+
 On a phone, open the HTTPS live-app URL and allow microphone access when recording. Physical-device testing is still pending; automated phone layouts and browser media flows have been checked.
 
 ## Local development
