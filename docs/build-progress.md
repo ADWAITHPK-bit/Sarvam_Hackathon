@@ -2,6 +2,16 @@
 
 Only claim integrations verified by actual runs. The phase-one report records the exact models, request IDs where supplied, timings, labelled synthetic samples and any failures. Human review remains a separate gate.
 
+## 29 December — availability checks and developer handover
+
+- Public app, demo and health endpoint returned 200 after the homepage retry; anonymous family access returned 401; MP4 byte-range support returned 206.
+- The first homepage request exceeded 45 seconds. Its failure and the successful warm retry are both retained in [the read-only verification record](verification/readiness-2026-12-29.json).
+- Added [developer handover](handover.md), covering code entry points, existing functionality, pending human checks and free-service constraints.
+- Refreshed the README without redating the 28 December feature/deployment work.
+- No authenticated recording/translation flow was rerun, no Sarvam processing calls were made, and no credits or paid resources were purchased.
+
+This is documentation and operational-readiness work. Final-submission status, official stage changes and earned points are not verified by this commit.
+
 ## 28 December — public app and demo published
 
 - Live app: https://baatcheet-qeu0.onrender.com/

@@ -15,7 +15,20 @@ BaatCheet helps family members exchange voice notes across languages. Record a s
 
 **Current status:** publicly deployed working MVP. The app, API and processing worker run together on Render Free. Supabase provides authentication, database and private audio storage. Voice processing uses real Sarvam APIs.
 
-## Latest progress — 28 December 2026
+## Latest progress — 29 December 2026
+
+Today's work covers deployment readiness, documentation and developer handover:
+
+- Rechecked the public app, demo page and health endpoint: all returned **200** after the homepage retry.
+- Confirmed anonymous family-data access remains blocked with **401**.
+- Confirmed the public demo supports MP4 byte-range requests with **206** and the expected video file header.
+- Recorded the first homepage request's 45-second timeout and the successful warm retry in [today's availability evidence](docs/verification/readiness-2026-12-29.json).
+- Added a [developer handover](docs/handover.md) with important files, completed functionality, remaining checks and free-service constraints.
+- Updated the README and build log while preserving the earlier feature milestones and verification scope.
+
+These were read-only availability checks; authenticated voice processing and the full AI pipeline were not rerun today. No Sarvam processing calls or credit purchases were made.
+
+## Release milestone — 28 December 2026
 
 - Deployed the complete app over HTTPS, making it accessible from a phone independently of the developer's PC.
 - Enabled family-language selection across eleven languages, with localized recipient text and spoken instructions.
@@ -68,6 +81,7 @@ These are recorded results from different verification stages, not one combined 
 
 | Check | Result | What it establishes |
 | --- | --- | --- |
+| 29 December availability recheck | Passed after homepage retry | App/demo/health 200, anonymous family access 401, MP4 range 206; read-only scope |
 | Backend unit checks | 64 passed | Local rules, schemas and processing safeguards |
 | Real Sarvam provider matrix | 11/11 languages passed | Earlier provider-level checks with synthetic speech |
 | Authenticated API/worker round trips | 11/11 languages passed | Earlier locally exercised app flows using hosted services |
@@ -77,7 +91,7 @@ These are recorded results from different verification stages, not one combined 
 
 The public family-loop check covered recording, editing and re-approval, audio playback, saved-note persistence, layout switching, offline recovery, sharing, recipient microphone-denied recovery and replies, topic actions, call preparation, revocation and deletion. It ran with no local worker processing its jobs.
 
-Evidence: [public deployment](docs/verification/public-deployment.md) · [structured public results](docs/verification/public-deployment-results.json) · [earlier multilingual checks](docs/verification/chat-multilingual-results.md) · [demo playback results](docs/verification/demo-video-results.json).
+Today's evidence: [29 December availability record](docs/verification/readiness-2026-12-29.json). Earlier evidence: [public deployment](docs/verification/public-deployment.md) · [structured public results](docs/verification/public-deployment-results.json) · [earlier multilingual checks](docs/verification/chat-multilingual-results.md) · [demo playback results](docs/verification/demo-video-results.json).
 
 ## Try it
 
@@ -124,10 +138,11 @@ Automated checks do not guarantee translation correctness. The full voice flow w
 
 ## Project documentation
 
+- [Developer handover and next priorities](docs/handover.md)
 - [Implemented UI and UX](docs/UI-UX-README.md)
 - [Multilingual integration](docs/multilingual-chat.md)
 - [Voice cards, replies and Family Thread](docs/family-loop.md)
 - [Build progress and evidence](docs/build-progress.md)
 - [Historical design notes and API contracts](PROJECT-SPEC.md)
 
-Progress and leaderboard points are subject to organizer review. This README records completed work and verification; it does not claim points have already been awarded.
+Final hackathon submission, the official leaderboard stage and awarded points have not been verified by this repository. Progress and leaderboard points are subject to organizer review. This README records completed work and verification; it does not claim points have already been awarded.
